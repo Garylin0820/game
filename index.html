@@ -1,0 +1,2609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>全民消氣大作戰 v9：街機硬派全明星版</title>
+
+<!-- LINE / 社群分享預覽卡片 (Open Graph) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="全民消氣大作戰 v9｜街機硬派全明星版">
+<meta property="og:description" content="泡泡兄弟×水果忍者×小蜜蜂空戰×百萬智多星×是男人就堅持20秒！超耐玩硬派過關制，LINE點開即戰！">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="全民消氣大作戰 v9：街機硬派全明星版">
+<meta name="twitter:description" content="全螢幕流暢操控、6大經典街機與硬派BOSS決戰，測測你能不能堅持20秒！">
+
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #11182c;
+    --border: #2a3b68;
+    --gold: #ffd166;
+    --pink: #ff4d6d;
+    --cyan: #06d6a0;
+    --blue: #38bdf8;
+    --purple: #a855f7;
+    --text: #f8fafc;
+    --sub: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    touch-action: none;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #16213e 0%, #070b14 100%);
+  }
+
+  /* ==================== 極簡半透明頂部 HUD (佔比 <8%) ==================== */
+  #hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+    background: linear-gradient(180deg, rgba(7, 11, 20, 0.9) 0%, rgba(7, 11, 20, 0.55) 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    gap: 6px;
+    z-index: 25;
+  }
+
+  .hud-group { display: flex; align-items: center; gap: 5px; }
+
+  .hud-hearts {
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    background: rgba(17, 24, 44, 0.8);
+    border: 1px solid rgba(255, 77, 109, 0.45);
+    padding: 3px 7px;
+    border-radius: 8px;
+  }
+
+  #hud-center {
+    flex: 1;
+    max-width: 260px;
+    min-width: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hud-goal-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 209, 102, 0.5);
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #06d6a0, #38bdf8);
+    transition: width 0.1s linear;
+  }
+
+  .bar-fill.boss-bar { background: linear-gradient(90deg, #dc2626, #ff4d6d, #ffd166); }
+
+  .ult-track {
+    height: 4px;
+    border-color: rgba(56, 189, 248, 0.4);
+  }
+
+  .ult-fill {
+    background: linear-gradient(90deg, #38bdf8, #ffd166, #ff4d6d);
+  }
+
+  .hud-score-box {
+    background: rgba(17, 24, 44, 0.8);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    border-radius: 8px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(20, 30, 56, 0.85);
+    color: #fff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.9); }
+
+  /* ==================== 全螢幕遊戲畫布 (92%+ 空間) ==================== */
+  #stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* 右下角大尺寸發光必殺/子彈時間按鈕 (蓄滿才浮現) */
+  #btn-ult {
+    position: absolute;
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    z-index: 26;
+    padding: 14px 20px;
+    border-radius: 36px;
+    border: 3px solid #fff;
+    background: linear-gradient(135deg, #ff4d6d 0%, #ff9e00 50%, #ffd166 100%);
+    color: #1e1b4b;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(255, 158, 0, 0.95), 0 6px 16px rgba(0, 0, 0, 0.5);
+    animation: ultPulse 0.55s infinite alternate;
+  }
+  #btn-ult:active { transform: scale(0.92); }
+  @keyframes ultPulse {
+    from { transform: scale(1); box-shadow: 0 0 18px rgba(255, 77, 109, 0.85); }
+    to { transform: scale(1.07); box-shadow: 0 0 34px rgba(255, 209, 102, 1); }
+  }
+
+  /* 第 5 關 20 秒真男人認證選擇橫幅 */
+  #endless-banner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(92%, 380px);
+    background: rgba(11, 17, 36, 0.96);
+    border: 3px solid var(--gold);
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    z-index: 32;
+    box-shadow: 0 0 40px rgba(255, 209, 102, 0.45);
+  }
+
+  /* 過場橫幅 */
+  #cutin {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 29;
+  }
+
+  .cutin-banner {
+    width: 100%;
+    padding: 16px 12px;
+    text-align: center;
+    background: repeating-linear-gradient(-45deg, rgba(220, 38, 38, 0.92), rgba(220, 38, 38, 0.92) 18px, rgba(127, 29, 29, 0.92) 18px, rgba(127, 29, 29, 0.92) 36px);
+    border-top: 4px solid var(--gold);
+    border-bottom: 4px solid var(--gold);
+    box-shadow: 0 0 45px rgba(220, 38, 38, 0.85);
+  }
+
+  /* ==================== 第 4 關：百萬智多星 UI ==================== */
+  #quiz-ui {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(50px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+    z-index: 22;
+  }
+
+  .quiz-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .quiz-ladder {
+    background: rgba(10, 16, 36, 0.9);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    min-width: 106px;
+  }
+
+  .lad-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    color: #94a3b8;
+    font-weight: 700;
+  }
+  .lad-item.now { background: linear-gradient(90deg, #f59e0b, #ffd166); color: #1e1b4b; font-weight: 900; }
+  .lad-item.done { color: var(--cyan); }
+
+  .quiz-lifelines { display: flex; flex-direction: column; gap: 6px; }
+  .ll-btn {
+    padding: 7px 11px;
+    border-radius: 18px;
+    border: 2px solid var(--blue);
+    background: linear-gradient(145deg, #172554, #0f172a);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ll-btn.used { opacity: 0.3; border-color: #64748b; text-decoration: line-through; pointer-events: none; }
+
+  .quiz-bottom {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+
+  .quiz-q-card {
+    background: linear-gradient(180deg, rgba(15, 23, 52, 0.96), rgba(8, 12, 28, 0.98));
+    border: 2.5px solid var(--gold);
+    border-radius: 15px;
+    padding: 11px 13px;
+    text-align: center;
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .quiz-q-text {
+    font-size: clamp(13.5px, 3.6vw, 17px);
+    font-weight: 900;
+    line-height: 1.4;
+  }
+
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    position: relative;
+  }
+  @media (max-width: 480px) { .quiz-opts { grid-template-columns: 1fr; } }
+
+  .q-opt {
+    background: linear-gradient(145deg, #16234d, #0d1530);
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .q-opt:active { transform: scale(0.98); }
+  .q-opt.locked { border-color: #f59e0b; background: linear-gradient(90deg, #b45309, #d97706); }
+  .q-opt.correct { border-color: #10b981; background: linear-gradient(90deg, #059669, #10b981); }
+  .q-opt.wrong { border-color: #ef4444; background: linear-gradient(90deg, #b91c1c, #ef4444); }
+  .q-opt.elim { opacity: 0.16; pointer-events: none; }
+
+  /* 大姑媽八卦催婚雲霧遮罩 */
+  #nag-cloud-layer {
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .nag-cloud {
+    position: absolute;
+    pointer-events: auto;
+    padding: 12px 16px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(225, 29, 72, 0.94), rgba(159, 18, 57, 0.95));
+    border: 2.5px solid #ffd166;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    animation: cloudFloat 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes cloudFloat { from { transform: translateY(-4px); } to { transform: translateY(4px); } }
+
+  #quiz-modal {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    width: min(92%, 360px);
+    background: rgba(11, 17, 38, 0.97);
+    border: 2.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 14px;
+    z-index: 28;
+    pointer-events: auto;
+  }
+
+  /* ==================== 通用覆蓋層 (大廳/簡報/商店/成就/結算) ==================== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 11, 20, 0.95);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(22px + env(safe-area-inset-bottom, 0px));
+    z-index: 35;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .overlay.centered { justify-content: center; }
+  .hidden { display: none !important; }
+
+  .container {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: auto 0;
+  }
+
+  .badge {
+    background: linear-gradient(90deg, #ff4d6d, #ff9e00, #a855f7);
+    padding: 3px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+  }
+
+  h1.title {
+    font-size: clamp(22px, 5.2vw, 34px);
+    font-weight: 900;
+    text-align: center;
+    background: linear-gradient(90deg, #fff 0%, #ffd166 55%, #ff758f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .sub { font-size: 12px; color: var(--sub); text-align: center; margin-bottom: 10px; line-height: 1.45; }
+
+  .setup-grid {
+    width: 100%;
+    background: rgba(17, 24, 44, 0.92);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+    gap: 8px;
+  }
+  @media (max-width: 740px) { .setup-grid { grid-template-columns: 1fr; } }
+
+  .setup-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .pill-row { display: flex; gap: 5px; }
+  .pill {
+    flex: 1;
+    padding: 6px 4px;
+    border-radius: 8px;
+    border: 1.5px solid #2e3f6e;
+    background: #0c1224;
+    color: #cbd5e1;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .pill.active {
+    border-color: var(--gold);
+    background: linear-gradient(145deg, #273763, #15203d);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.3);
+  }
+
+  .stage-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 740px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .stage-grid { grid-template-columns: 1fr; } }
+
+  .stage-card {
+    background: linear-gradient(145deg, #182342, #0f162b);
+    border: 2px solid #2c3d6b;
+    border-radius: 14px;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: transform 0.14s, border-color 0.15s;
+  }
+  .stage-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .stage-card:active { transform: scale(0.97); }
+  .stage-card.final { border-color: #881337; background: linear-gradient(145deg, #2d1223, #150b18); }
+
+  .st-top { display: flex; align-items: center; gap: 8px; }
+  .st-ico { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .st-name { font-size: 13px; font-weight: 900; color: var(--gold); }
+  .st-tag { font-size: 10.5px; font-weight: 800; color: var(--blue); }
+  .st-desc { font-size: 11px; color: #cbd5e1; line-height: 1.35; flex: 1; }
+  .st-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; color: #94a3b8; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 4px; }
+
+  .btn-row { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  @media (max-width: 600px) { .btn-row { grid-template-columns: repeat(2, 1fr); } }
+
+  .btn-pri {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, #ff4d6d, #ff9e00);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255, 77, 109, 0.4);
+  }
+  .btn-pri:active { transform: scale(0.98); }
+
+  .btn-sec {
+    padding: 9px 8px;
+    border-radius: 10px;
+    border: 1.5px solid #354778;
+    background: #151e38;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-sec.off { opacity: 0.45; }
+
+  .panel-box {
+    background: #121a30;
+    border: 2px solid #324575;
+    border-radius: 16px;
+    padding: 16px;
+    width: 100%;
+    max-width: 580px;
+    margin-bottom: 10px;
+  }
+
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0c1224;
+    border: 1px solid #26355c;
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  @media (max-width: 500px) { .ach-grid { grid-template-columns: 1fr; } }
+  .ach-card {
+    background: #0c1224;
+    border: 1.5px solid #26355c;
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.42;
+    filter: grayscale(0.8);
+  }
+  .ach-card.ok { opacity: 1; filter: none; border-color: var(--gold); }
+
+  /* 結算診斷書 */
+  .cert-card {
+    position: relative;
+    background: #fffdf5;
+    color: #1e293b;
+    border-radius: 18px;
+    padding: 18px;
+    width: 100%;
+    max-width: 460px;
+    border: 4px solid var(--gold);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .cert-card.failed { border-color: #ef4444; background: #fff5f5; }
+  .cert-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; font-weight: 800; border-bottom: 1px dotted #cbd5e1; }
+  .stamp {
+    position: absolute;
+    top: 46px;
+    right: 16px;
+    width: 68px;
+    height: 68px;
+    border: 5px solid #dc2626;
+    border-radius: 50%;
+    color: #dc2626;
+    font-size: 34px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-16deg) scale(2.2);
+    opacity: 0;
+    animation: stampHit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+  }
+  @keyframes stampHit {
+    0% { transform: rotate(-28deg) scale(2.4); opacity: 0; }
+    75% { transform: rotate(-14deg) scale(0.92); opacity: 0.92; }
+    100% { transform: rotate(-16deg) scale(1); opacity: 0.88; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 極簡半透明頂部 HUD -->
+  <div id="hud">
+    <div class="hud-group">
+      <div id="hud-hearts" class="hud-hearts">❤️❤️❤️</div>
+    </div>
+
+    <div id="hud-center">
+      <div class="hud-goal-row">
+        <span id="hud-goal-lbl" style="color:#ffd166;">MISSION</span>
+        <span id="hud-goal-val" style="color:#38bdf8;">0%</span>
+      </div>
+      <div class="bar-track"><div id="bar-main" class="bar-fill"></div></div>
+      <div class="bar-track ult-track"><div id="bar-ult" class="bar-fill ult-fill"></div></div>
+    </div>
+
+    <div class="hud-group">
+      <div id="hud-score" class="hud-score-box">0</div>
+      <button id="btn-pause" class="icon-btn" title="暫停">⏸️</button>
+    </div>
+  </div>
+
+  <!-- 全螢幕主畫布與覆蓋互動層 -->
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 蓄滿才出現的大尺寸必殺/子彈時間按鈕 -->
+    <button id="btn-ult" class="hidden">🔥 必殺 / 子彈時間</button>
+
+    <!-- 第 5 關 20 秒真男人認證選擇 -->
+    <div id="endless-banner" class="hidden">
+      <div style="font-size:28px; margin-bottom:4px;">🏆 真男人認證！</div>
+      <p id="endless-msg" style="font-size:13px; color:#cbd5e1; margin-bottom:14px; line-height:1.5;">你已成功達成目標存活秒數！要直接過關領獎，還是繼續挑戰無盡生存紀錄？</p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-pri" style="flex:1;" onclick="finishStage(true)">✅ 直接過關領獎</button>
+        <button class="btn-sec" style="flex:1; border-color:#ffd166; color:#ffd166;" onclick="continueEndless()">🔥 繼續無盡挑戰</button>
+      </div>
+    </div>
+
+    <!-- 第 4 關：百萬智多星 UI -->
+    <div id="quiz-ui">
+      <div class="quiz-top">
+        <div id="quiz-ladder" class="quiz-ladder"></div>
+        <div class="quiz-lifelines">
+          <button id="ll-5050" class="ll-btn" onclick="useLifeline('5050')">✂️ 50:50 刪兩錯</button>
+          <button id="ll-call" class="ll-btn" onclick="useLifeline('call')">📞 叩應親友</button>
+          <button id="ll-aud" class="ll-btn" onclick="useLifeline('aud')">📊 觀眾投票</button>
+        </div>
+      </div>
+
+      <div id="quiz-modal" class="hidden"></div>
+
+      <div class="quiz-bottom">
+        <div class="quiz-q-card">
+          <div class="quiz-meta">
+            <span id="quiz-q-num">第 1 / 10 題</span>
+            <span id="quiz-q-timer" style="color:#ff4d6d;">⏱️ 12.0s</span>
+            <span id="quiz-q-prize">$1,000</span>
+          </div>
+          <div id="quiz-q-text" class="quiz-q-text">載入中...</div>
+        </div>
+        <div class="quiz-opts" id="quiz-opts"></div>
+      </div>
+    </div>
+
+    <div id="cutin" class="hidden"></div>
+  </div>
+
+  <!-- 1. 主選單大廳 -->
+  <div id="screen-lobby" class="overlay">
+    <div class="container">
+      <div class="badge">HARDCORE ARCADE ALL-STARS v9</div>
+      <h1 class="title">全民消氣大作戰：街機硬派全明星版</h1>
+      <p class="sub">全螢幕流暢直覺操控 × 嚴格目標過關制 × 6大經典街機重製<br>持有消氣幣：<strong id="lobby-coins" style="color:#ffd166;">0</strong> 🪙</p>
+
+      <div class="setup-grid">
+        <div>
+          <div class="setup-head"><span>⚡ 難度分級</span><span id="diff-info">1.0x 金幣</span></div>
+          <div class="pill-row">
+            <button class="pill" data-diff="normal" onclick="setDiff('normal')">🟢 普通<br>標準挑戰</button>
+            <button class="pill" data-diff="hard" onclick="setDiff('hard')">🟡 困難<br>1.5x 金幣</button>
+            <button class="pill" data-diff="hell" onclick="setDiff('hell')">🔴 地獄<br>2.5x 金幣</button>
+          </div>
+        </div>
+        <div>
+          <div class="setup-head"><span>🗡️ 主武器搭配</span><span id="wpn-info">全傷害+15%</span></div>
+          <div class="pill-row">
+            <button class="pill" data-wpn="power" onclick="setWpn('power')">💥 重砲核心<br>傷害+20%</button>
+            <button class="pill" data-wpn="rapid" onclick="setWpn('rapid')">⚡ 疾風連射<br>攻速+25%</button>
+            <button class="pill" data-wpn="focus" onclick="setWpn('focus')">🎯 精準核心<br>判定縮小</button>
+          </div>
+        </div>
+        <div>
+          <div class="setup-head"><span>🥤 續命飲品</span><span id="drk-info">開局護盾</span></div>
+          <div class="pill-row">
+            <button class="pill" data-drk="boba" onclick="setDrk('boba')">🧋 珍奶<br>+1 愛心</button>
+            <button class="pill" data-drk="coffee" onclick="setDrk('coffee')">☕ 冰美式<br>時間+15%</button>
+            <button class="pill" data-drk="energy" onclick="setDrk('energy')">⚡ 蠻牛<br>能量+40%</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="lobby-stages" class="stage-grid"></div>
+
+      <div class="btn-row">
+        <button class="btn-sec" style="border-color:#ffd166; color:#ffd166;" onclick="openShop()">🏪 強化商店</button>
+        <button class="btn-sec" style="border-color:#38bdf8; color:#38bdf8;" onclick="openAch()">🏆 成就牆</button>
+        <button id="lobby-bgm" class="btn-sec" onclick="toggleAudio('bgm')">🎵 配樂：開</button>
+        <button id="lobby-sfx" class="btn-sec" onclick="toggleAudio('sfx')">🔊 音效：開</button>
+        <button id="lobby-voice" class="btn-sec" onclick="toggleAudio('voice')">🗣️ 語音：開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 戰前簡報 -->
+  <div id="screen-brief" class="overlay centered hidden">
+    <div class="container">
+      <div class="panel-box">
+        <h2 id="brief-title" style="color:var(--gold); text-align:center; margin-bottom:6px;">關卡標題</h2>
+        <p id="brief-ctrl" style="font-size:12.5px; color:#38bdf8; text-align:center; font-weight:800; margin-bottom:8px;"></p>
+        <p id="brief-desc" style="font-size:12.5px; color:#cbd5e1; text-align:center; line-height:1.5; margin-bottom:10px;"></p>
+        <div id="brief-goal" style="background:rgba(220,38,38,0.16); border:1.5px solid #ff4d6d; border-radius:10px; padding:10px; font-size:12.5px; line-height:1.45;"></div>
+      </div>
+      <button class="btn-pri" style="max-width:580px;" onclick="startStage()">⚡ 接受硬派挑戰！</button>
+      <button class="btn-sec" style="max-width:580px; width:100%; margin-top:8px;" onclick="showLobby()">返回選關大廳</button>
+    </div>
+  </div>
+
+  <!-- 3. 消氣幣強化商店 -->
+  <div id="screen-shop" class="overlay centered hidden">
+    <div class="container">
+      <div class="panel-box">
+        <h2 style="color:var(--gold); text-align:center; margin-bottom:4px;">🏪 消氣幣永久強化商店</h2>
+        <p style="text-align:center; font-size:13px; margin-bottom:12px;">目前持有：<strong id="shop-coins" style="color:var(--gold);">0</strong> 🪙</p>
+        <div id="shop-list"></div>
+      </div>
+      <button class="btn-sec" style="max-width:580px; width:100%;" onclick="showLobby()">返回大廳</button>
+    </div>
+  </div>
+
+  <!-- 4. 12 項成就獎盃牆 -->
+  <div id="screen-ach" class="overlay hidden">
+    <div class="container">
+      <div class="panel-box" style="max-width:680px;">
+        <h2 style="color:var(--gold); text-align:center; margin-bottom:4px;">🏆 街機硬派成就牆 (12 項)</h2>
+        <p id="ach-summary" style="text-align:center; font-size:12px; color:var(--sub);"></p>
+        <div id="ach-grid" class="ach-grid"></div>
+      </div>
+      <button class="btn-sec" style="max-width:680px; width:100%;" onclick="showLobby()">返回大廳</button>
+    </div>
+  </div>
+
+  <!-- 5. 暫停選單 -->
+  <div id="screen-pause" class="overlay centered hidden">
+    <div class="panel-box" style="max-width:340px; text-align:center;">
+      <h2 style="color:var(--gold); margin-bottom:8px;">⏸️ 戰鬥暫停</h2>
+      <p style="font-size:12.5px; color:var(--sub); margin-bottom:14px;">深呼吸調整節奏，隨時繼續挑戰！</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-pri" onclick="resumeGame()">▶️ 繼續挑戰</button>
+        <button class="btn-sec" onclick="restartStage()">🔄 重新開始本關</button>
+        <button class="btn-sec" onclick="showLobby()">🏠 返回選關大廳</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 結算診斷書 -->
+  <div id="screen-result" class="overlay centered hidden">
+    <div class="container">
+      <div id="cert-card" class="cert-card">
+        <div id="res-stamp" class="stamp">S</div>
+        <div style="text-align:center; border-bottom:2px dashed #cbd5e1; padding-bottom:8px; margin-bottom:10px;">
+          <div style="font-size:11px; color:#64748b; font-weight:800;">📋 全民情緒健康中心．硬派挑戰診斷書</div>
+          <h2 id="res-title" style="font-size:19px; color:#dc2626; font-weight:900;">MISSION CLEAR</h2>
+        </div>
+        <div class="cert-row"><span>挑戰結果：</span><span id="res-status">過關</span></div>
+        <div class="cert-row"><span>本局分數 / 紀錄：</span><span id="res-score" style="color:#dc2626;">0</span></div>
+        <div class="cert-row"><span>獲得星數：</span><span id="res-stars" style="color:#d97706;">⭐⭐⭐</span></div>
+        <div class="cert-row"><span>獲得消氣幣：</span><span id="res-coins" style="color:#059669;">+0 🪙</span></div>
+        <div id="res-diag" style="margin-top:10px; background:#fef3c7; border-left:4px solid #f59e0b; padding:9px; border-radius:8px; font-size:12.5px; line-height:1.45; color:#451a03; font-weight:700;"></div>
+      </div>
+      <div style="display:flex; gap:8px; width:100%; max-width:460px;">
+        <button class="btn-sec" style="flex:1;" onclick="showLobby()">回大廳</button>
+        <button class="btn-sec" style="flex:1;" onclick="openShop()">🏪 強化</button>
+        <button id="btn-retry-next" class="btn-pri" style="flex:1.3;" onclick="retryOrNext()">再戰</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   全民消氣大作戰 v9：街機硬派全明星版 (Stress Buster v9: Hardcore Arcade All-Stars)
+   單檔完整實裝：無虛擬方向鍵、全螢幕拖曳操控、嚴格過關制、6大經典街機重製
+   ============================================================================ */
+
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const stageWrap = document.getElementById('stage-wrap');
+let W = 360, H = 640, DPR = 1;
+
+function resizeCanvas() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const r = stageWrap.getBoundingClientRect();
+  W = Math.max(1, r.width);
+  H = Math.max(1, r.height);
+  canvas.width = Math.floor(W * DPR);
+  canvas.height = Math.floor(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
+
+/* ==================== 本地存檔、難度、成就 ==================== */
+const SAVE_KEY = 'sb_v9_hardcore_save';
+const ACH_DEF = [
+  { id: 'c1', icon: '🫧', name: '泡泡爆破王', desc: '通過第 1 關：泡泡兄弟' },
+  { id: 'c2', icon: '🍉', name: '道場斬首官', desc: '通過第 2 關：水果忍者' },
+  { id: 'c3', icon: '🚀', name: '空戰王牌',   desc: '通過第 3 關：小蜜蜂空戰' },
+  { id: 'c4', icon: '💡', name: '百萬智多星', desc: '通過第 4 關：全民問答 10 題' },
+  { id: 'c5', icon: '⚡', name: '真男人認證', desc: '第 5 關堅持滿 20 秒過關' },
+  { id: 'c6', icon: '👑', name: '慣老闆剋星', desc: '擊破第 6 關三階段血汗慣老闆' },
+  { id: 's5_30', icon: '🔥', name: '30 秒超人', desc: '第 5 關單局存活達 30 秒以上' },
+  { id: 'no_hit', icon: '🛡️', name: '無傷大師', desc: '任一關卡滿血無傷過關' },
+  { id: 'hard_win', icon: '⚔️', name: '硬派戰士', desc: '在「困難」難度通過任一關' },
+  { id: 'hell_win', icon: '💀', name: '地獄真男人', desc: '在「地獄」難度通過任一關' },
+  { id: 'shop_max', icon: '🪙', name: '重金武裝', desc: '商店累計升級達 5 次以上' },
+  { id: 'all_6', icon: '🏆', name: '全明星制霸', desc: '通過全部 6 大關卡' }
+];
+
+let save = loadSave();
+function loadSave() {
+  try {
+    const p = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    return {
+      coins: p.coins || 0,
+      stars: p.stars || {},
+      best: p.best || {},
+      ach: p.ach || {},
+      up: p.up || { atk: 0, fire: 0, shield: 0, coin: 0 },
+      diff: p.diff || 'normal',
+      wpn: p.wpn || 'power',
+      drk: p.drk || 'boba',
+      bgm: p.bgm !== undefined ? p.bgm : true,
+      sfx: p.sfx !== undefined ? p.sfx : true,
+      voice: p.voice !== undefined ? p.voice : true
+    };
+  } catch (e) {
+    return { coins: 0, stars: {}, best: {}, ach: {}, up: { atk: 0, fire: 0, shield: 0, coin: 0 }, diff: 'normal', wpn: 'power', drk: 'boba', bgm: true, sfx: true, voice: true };
+  }
+}
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+function unlockAch(id) { if (!save.ach[id]) { save.ach[id] = true; persist(); } }
+
+const DIFFS = {
+  normal: { name: '普通', spd: 1.0, hp: 1.0, coinMult: 1.0, s2Goal: 1200, s5Goal: 20 },
+  hard:   { name: '困難', spd: 1.25, hp: 1.35, coinMult: 1.5, s2Goal: 1800, s5Goal: 30 },
+  hell:   { name: '地獄', spd: 1.5, hp: 1.75, coinMult: 2.5, s2Goal: 2500, s5Goal: 45 }
+};
+
+const STAGES = [
+  { id: 1, icon: '🫧', name: '第一關：泡泡兄弟', tag: 'Pang 彈跳分裂', ctrl: '手指左右拖曳移動・自動連發電光鉤爪',
+    desc: '在辦公室夜空下擊破 3D 彈跳壓力泡泡（XL→L→M→S），撿取雙發、貫穿釘槍與緩速道具。',
+    goal: () => `限時內清光 3 波漸強泡泡群，並擊敗關底 BOSS「甩鍋張總監」（半血狂暴加速）！` },
+  { id: 2, icon: '🍉', name: '第二關：水果忍者', tag: 'Dojo 霓虹斬擊', ctrl: '手指滑動揮刀・一次斬 3 顆觸發 COMBO BLITZ',
+    desc: '日式木紋道場！切碎酸民水果留下果汁噴濺，閃避冒火花的資安炸彈。',
+    goal: () => `僅 3 顆心！斬滿 ${DIFFS[save.diff].s2Goal} 分逼出 BOSS「鍵盤俠皇」，沿弱點光線斬爆才過關！` },
+  { id: 3, icon: '🚀', name: '第三關：小蜜蜂空戰', tag: 'Galaga 自動射擊', ctrl: '全螢幕手指拖曳戰機・全程自動射擊！',
+    desc: '經典 Galaga 貝茲曲線俯衝編隊！吃下 DOUBLE／SPREAD／LASER／WINGMAN／EMP 火力全開。',
+    goal: () => `挺過 3 大波小蜜蜂俯衝編隊，並擊沉多砲台 BOSS「三寶巨型母艦」！` },
+  { id: 4, icon: '💡', name: '第四關：百萬智多星', tag: '10 題限時問答', ctrl: '限時答題＋三大錦囊・點擊拍散八卦雲霧',
+    desc: '26 題台灣職場與生活硬派題庫！第 4、7、10 題大姑媽會放出八卦雲霧遮擋選項。',
+    goal: () => `僅 2 顆容錯心！前 5 題限時 12 秒、後 5 題 9 秒，連闖 10 題拿下百萬大獎！` },
+  { id: 5, icon: '⚡', name: '是男人就堅持 20 秒', tag: '極限彈幕閃避', ctrl: '1:1 相對位移拖曳（手指不擋視線）・擦彈蓄能',
+    desc: '極小發光核心判定！每 5 秒彈幕地獄升級：追蹤紅球→預警雷射→螺旋散彈→紅警狂潮！',
+    goal: () => `極硬派挑戰！必須堅持滿 ${DIFFS[save.diff].s5Goal}.00 秒才過關，達標後可續戰無盡紀錄！` },
+  { id: 6, icon: '👑', name: '終極決戰：血汗慣老闆', tag: '3 階段全明星 BOSS', ctrl: 'P1 泡泡兄弟 → P2 小蜜蜂空戰 → P3 彈幕斬擊處決',
+    desc: '沒有捷徑！在單一場硬仗中連續擊破血汗慣老闆的 3 條獨立血條與 3 種經典街機形態。',
+    goal: () => `連續突破慣老闆 P1、P2、P3 三大完整階段，將其徹底擊墜！`, final: true }
+];
+
+/* ==================== Web Audio API 動態合成配樂與 SFX ==================== */
+let actx = null, audioUnlocked = false, bgmTimer = null, bgmStep = 0, bgmNext = 0;
+const STAGE_SCALES = {
+  1: [60, 62, 64, 67, 69, 72], // Pang Bright
+  2: [57, 60, 62, 64, 69, 72], // Dojo Pentatonic
+  3: [52, 55, 57, 59, 62, 64], // Galaga 8-bit Space
+  4: [48, 51, 55, 58, 60, 63], // Quiz Heartbeat
+  5: [55, 58, 60, 62, 65, 67], // 20s High-BPM EDM
+  6: [50, 53, 55, 57, 60, 62]  // Final Boss Metal
+};
+
+function unlockAudio() {
+  try {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+    if (actx && !audioUnlocked) {
+      const b = actx.createBuffer(1, 1, 22050);
+      const s = actx.createBufferSource();
+      s.buffer = b; s.connect(actx.destination); s.start(0);
+      audioUnlocked = true;
+    }
+  } catch (e) {}
+}
+['touchstart', 'pointerdown', 'click'].forEach(ev => window.addEventListener(ev, unlockAudio, { passive: true }));
+function m2f(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function scheduleBgm(step, t) {
+  if (!actx || !save.bgm || !running || paused) return;
+  try {
+    const sc = STAGE_SCALES[stageId] || STAGE_SCALES[1];
+    if (stageId === 4) {
+      if (step % 4 === 0 || step % 16 === 2) {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(74, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.14);
+        g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.17);
+      }
+      return;
+    }
+    // Kick
+    if (step % 4 === 0 || (stageId >= 5 && step % 8 === 6)) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.1);
+      g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.13);
+    }
+    // Bass
+    const bPat = (stageId === 5 || stageId === 6) ? [0, 0, 3, 0, 4, 3, 2, 1] : [0, -1, 0, 2, 3, -1, 2, 1];
+    const bi = bPat[step % 8];
+    if (bi >= 0) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = (stageId === 3 || stageId === 6) ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(m2f(sc[bi % sc.length] - 12), t);
+      g.gain.setValueAtTime(0.065, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.13);
+    }
+    // Lead
+    if (step % 2 === 0) {
+      const lPat = [0, 2, 4, 5, 3, 4, 2, 1];
+      const li = lPat[(step / 2) % 8];
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = stageId === 2 ? 'triangle' : 'square';
+      o.frequency.setValueAtTime(m2f(sc[li % sc.length] + (bulletTime > 0 ? -12 : 0)), t);
+      g.gain.setValueAtTime(0.028, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.14);
+    }
+  } catch (e) {}
+}
+
+function startBgm() {
+  unlockAudio();
+  if (!actx) return;
+  stopBgm();
+  bgmStep = 0; bgmNext = actx.currentTime + 0.05;
+  bgmTimer = setInterval(() => {
+    if (!actx || !running || paused) return;
+    const baseBpm = stageId === 5 ? 148 : stageId === 6 ? 142 : stageId === 4 ? 95 : 126;
+    const dur = (60 / (bulletTime > 0 ? baseBpm * 0.65 : baseBpm)) / 4;
+    while (bgmNext < actx.currentTime + 0.12) {
+      scheduleBgm(bgmStep, bgmNext);
+      bgmNext += dur;
+      bgmStep = (bgmStep + 1) % 16;
+    }
+  }, 25);
+}
+function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+
+function sfx(type) {
+  if (!save.sfx) return;
+  unlockAudio();
+  if (!actx) return;
+  try {
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    if (type === 'shoot') {
+      o.type = 'square'; o.frequency.setValueAtTime(680, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.06);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.start(t); o.stop(t + 0.08);
+    } else if (type === 'pop') {
+      o.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(920, t + 0.08);
+      g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      o.start(t); o.stop(t + 0.1);
+    } else if (type === 'slash') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(210, t + 0.09);
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      o.start(t); o.stop(t + 0.11);
+    } else if (type === 'graze') {
+      o.type = 'sine'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(2200, t + 0.05);
+      g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      o.start(t); o.stop(t + 0.07);
+    } else if (type === 'bomb' || type === 'hurt') {
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25);
+      g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      o.start(t); o.stop(t + 0.27);
+    } else if (type === 'ult') {
+      o.type = 'triangle'; o.frequency.setValueAtTime(440, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.25);
+      g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.start(t); o.stop(t + 0.32);
+    } else if (type === 'win') {
+      o.type = 'triangle'; o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.09);
+      o.frequency.setValueAtTime(784, t + 0.18); o.frequency.setValueAtTime(1046, t + 0.27);
+      g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      o.start(t); o.stop(t + 0.52);
+    } else if (type === 'beep') {
+      o.type = 'sine'; o.frequency.setValueAtTime(740, t);
+      g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.start(t); o.stop(t + 0.09);
+    }
+  } catch (e) {}
+}
+
+let lastVoice = 0;
+function speak(txt) {
+  if (!save.voice) return;
+  const now = Date.now();
+  if (now - lastVoice < 850) return;
+  lastVoice = now;
+  try {
+    if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'zh-TW'; u.rate = 1.25; u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+/* ==================== 全域狀態 ==================== */
+let stageId = 1, running = false, paused = false;
+let hearts = 3, maxHearts = 3, tookDamage = false;
+let score = 0, combo = 0, ultEnergy = 0, bulletTime = 0;
+let hitstop = 0, shake = 0, hurtFlash = 0, whiteFlash = 0, bgTime = 0;
+let rafId = null;
+
+// 共用特效
+let particles = [], floats = [], shockwaves = [], splatters = [], halves = [], slashTrail = [];
+let starsBg = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2, v: 0.15 + Math.random() * 0.45 }));
+
+// 觸控與鍵盤
+let ptrDown = false, lastPtr = null;
+const keys = { left: false, right: false, up: false, down: false, shift: false };
+
+// 各關狀態物件
+let s1 = null, s2 = null, s3 = null, s4 = null, s5 = null, s6 = null;
+
+/* ==================== 大廳、商店、成就 UI ==================== */
+function setDiff(d) { save.diff = d; persist(); renderLobby(); sfx('beep'); }
+function setWpn(w) { save.wpn = w; persist(); renderLobby(); sfx('beep'); }
+function setDrk(k) { save.drk = k; persist(); renderLobby(); sfx('beep'); }
+function toggleAudio(k) {
+  save[k] = !save[k]; persist(); renderLobby();
+  if (k === 'sfx' && save.sfx) sfx('beep');
+}
+
+function renderLobby() {
+  document.getElementById('lobby-coins').textContent = save.coins;
+  document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('active', b.dataset.diff === save.diff));
+  document.querySelectorAll('[data-wpn]').forEach(b => b.classList.toggle('active', b.dataset.wpn === save.wpn));
+  document.querySelectorAll('[data-drk]').forEach(b => b.classList.toggle('active', b.dataset.drk === save.drk));
+
+  document.getElementById('diff-info').textContent = `${DIFFS[save.diff].coinMult}x 金幣`;
+  document.getElementById('wpn-info').textContent = save.wpn === 'power' ? '傷害+20%' : save.wpn === 'rapid' ? '攻速+25%' : '判定縮小';
+  document.getElementById('drk-info').textContent = save.drk === 'boba' ? '+1愛心' : save.drk === 'coffee' ? '時間+15%' : '能量+40%';
+
+  ['bgm', 'sfx', 'voice'].forEach(k => {
+    const el = document.getElementById(`lobby-${k}`);
+    el.classList.toggle('off', !save[k]);
+    el.textContent = k === 'bgm' ? (save.bgm ? '🎵 配樂：開' : '🎵 配樂：關')
+      : k === 'sfx' ? (save.sfx ? '🔊 音效：開' : '🔇 音效：關')
+      : (save.voice ? '🗣️ 語音：開' : '🙊 語音：關');
+  });
+
+  const grid = document.getElementById('lobby-stages');
+  grid.innerHTML = '';
+  STAGES.forEach(st => {
+    const stStars = save.stars[st.id] || 0;
+    const starStr = stStars > 0 ? '⭐'.repeat(stStars) + '☆'.repeat(3 - stStars) : '未通關';
+    const bestVal = save.best[st.id] ? (st.id === 5 ? `最佳 ${save.best[st.id].toFixed(2)}s` : `最高 ${save.best[st.id]}`) : '尚無紀錄';
+    const card = document.createElement('div');
+    card.className = `stage-card${st.final ? ' final' : ''}`;
+    card.onclick = () => openBrief(st.id);
+    card.innerHTML = `
+      <div class="st-top">
+        <div class="st-ico">${st.icon}</div>
+        <div>
+          <div class="st-name">${st.name}</div>
+          <div class="st-tag">${st.tag}</div>
+        </div>
+      </div>
+      <div class="st-desc">${st.desc}</div>
+      <div class="st-foot"><span>${bestVal}</span><span style="color:#ffd166;font-weight:900;">${starStr}</span></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function showLobby() {
+  stopGame();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('quiz-ui').style.display = 'none';
+  document.getElementById('btn-ult').classList.add('hidden');
+  document.getElementById('endless-banner').classList.add('hidden');
+  document.getElementById('screen-lobby').classList.remove('hidden');
+  ['screen-brief', 'screen-shop', 'screen-ach', 'screen-pause', 'screen-result'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  renderLobby();
+  resizeCanvas();
+}
+
+function openBrief(id) {
+  unlockAudio();
+  stageId = id;
+  const st = STAGES[id - 1];
+  document.getElementById('screen-lobby').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-brief').classList.remove('hidden');
+  document.getElementById('brief-title').textContent = `${st.icon} ${st.name}（${DIFFS[save.diff].name}）`;
+  document.getElementById('brief-ctrl').textContent = `🎮 操作方式：${st.ctrl}`;
+  document.getElementById('brief-desc').textContent = st.desc;
+  document.getElementById('brief-goal').innerHTML = `<strong style="color:#ff8fa3;display:block;margin-bottom:3px;">🎯 MISSION GOAL（嚴格過關目標）</strong>${st.goal()}`;
+}
+
+function openShop() {
+  document.getElementById('screen-lobby').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-shop').classList.remove('hidden');
+  renderShop();
+}
+
+function renderShop() {
+  document.getElementById('shop-coins').textContent = save.coins;
+  const defs = [
+    { k: 'atk', ico: '💥', name: '武器破壞力', desc: '每級 +15% 全武器傷害', base: 120 },
+    { k: 'fire', ico: '⚡', name: '射速與連斬', desc: '每級 +12% 自動射速與能量累積', base: 120 },
+    { k: 'shield', ico: '🛡️', name: '硬派裝甲', desc: 'Lv.1 起第 5 關額外獲得 1 層護盾，其他關 +1 愛心', base: 200, max: 2 },
+    { k: 'coin', ico: '🪙', name: '消氣幣加成', desc: '每級 +25% 結算金幣', base: 150 }
+  ];
+  const list = document.getElementById('shop-list');
+  list.innerHTML = '';
+  defs.forEach(d => {
+    const lv = save.up[d.k] || 0, mx = d.max || 5, cost = d.base * (lv + 1);
+    list.innerHTML += `
+      <div class="shop-item">
+        <div>
+          <strong style="font-size:13.5px;">${d.ico} ${d.name} (Lv.${lv}/${mx})</strong>
+          <div style="font-size:11px;color:#94a3b8;">${d.desc}</div>
+        </div>
+        <button class="btn-sec" style="${lv < mx && save.coins >= cost ? 'border-color:#ffd166;color:#ffd166;' : 'opacity:0.45;'}"
+          onclick="buyUp('${d.k}', ${cost}, ${mx})">${lv >= mx ? '已滿級' : `升級 ${cost} 🪙`}</button>
+      </div>`;
+  });
+}
+
+function buyUp(k, cost, mx) {
+  if ((save.up[k] || 0) >= mx || save.coins < cost) return;
+  save.coins -= cost; save.up[k] = (save.up[k] || 0) + 1;
+  const totalUp = Object.values(save.up).reduce((a, b) => a + b, 0);
+  if (totalUp >= 5) unlockAch('shop_max');
+  persist(); sfx('win'); renderShop();
+}
+
+function openAch() {
+  document.getElementById('screen-lobby').classList.add('hidden');
+  document.getElementById('screen-ach').classList.remove('hidden');
+  const cnt = ACH_DEF.filter(a => save.ach[a.id]).length;
+  document.getElementById('ach-summary').textContent = `已解鎖 ${cnt} / ${ACH_DEF.length} 項硬派成就`;
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = '';
+  ACH_DEF.forEach(a => {
+    const ok = Boolean(save.ach[a.id]);
+    grid.innerHTML += `<div class="ach-card ${ok ? 'ok' : ''}"><div style="font-size:24px;">${a.icon}</div><div><strong style="font-size:12px;display:block;">${a.name} ${ok ? '✅' : '🔒'}</strong><span style="font-size:10.5px;color:#94a3b8;">${a.desc}</span></div></div>`;
+  });
+}
+
+document.getElementById('btn-pause').onclick = () => {
+  if (!running || paused) return;
+  paused = true;
+  document.getElementById('screen-pause').classList.remove('hidden');
+};
+document.getElementById('btn-ult').onclick = triggerUltimate;
+function resumeGame() { paused = false; document.getElementById('screen-pause').classList.add('hidden'); }
+function restartStage() { stopGame(); startStage(); }
+
+/* ==================== 遊戲啟動與共用輔助 ==================== */
+function atkMult() {
+  return (1 + (save.up.atk || 0) * 0.15) * (save.wpn === 'power' ? 1.2 : 1);
+}
+function fireMult() {
+  return (1 + (save.up.fire || 0) * 0.12) * (save.wpn === 'rapid' ? 1.25 : 1);
+}
+
+function showCutin(title, sub) {
+  const c = document.getElementById('cutin');
+  c.classList.remove('hidden');
+  c.innerHTML = `<div class="cutin-banner"><div style="font-size:24px;font-weight:900;color:#ffd166;">${title}</div><div style="font-size:14px;font-weight:800;color:#fff;margin-top:3px;">${sub}</div></div>`;
+  setTimeout(() => c.classList.add('hidden'), 1600);
+}
+
+function burst(x, y, col, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 230;
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, col, r: 2.5 + Math.random() * 4.5, life: 0.35 + Math.random() * 0.25 });
+  }
+}
+function addWave(x, y, col = '#ffd166', maxR = 75) {
+  shockwaves.push({ x, y, r: 8, maxR, col, life: 0.28, max: 0.28 });
+}
+function addFloat(x, y, text, col = '#ffd166', size = 18) {
+  floats.push({ x, y, text, col, size, life: 0.85 });
+}
+function gainUlt(amount) {
+  const m = (save.drk === 'energy' ? 1.4 : 1) * (1 + (save.up.fire || 0) * 0.12);
+  ultEnergy = Math.min(100, ultEnergy + amount * m);
+}
+
+function updateHud() {
+  const hEl = document.getElementById('hud-hearts');
+  hEl.textContent = stageId === 5 ? (hearts > 1 ? '🛡️❤️' : '❤️') : '❤️'.repeat(Math.max(0, hearts));
+  document.getElementById('hud-score').textContent = stageId === 5 && s5 ? `${s5.time.toFixed(2)}s` : score;
+  document.getElementById('bar-ult').style.width = `${Math.min(100, ultEnergy)}%`;
+  document.getElementById('btn-ult').classList.toggle('hidden', !(ultEnergy >= 100 && bulletTime <= 0 && stageId !== 4));
+
+  const lbl = document.getElementById('hud-goal-lbl');
+  const val = document.getElementById('hud-goal-val');
+  const bar = document.getElementById('bar-main');
+  bar.classList.remove('boss-bar');
+
+  if (stageId === 1 && s1) {
+    if (s1.boss) {
+      const p = Math.max(0, Math.round((s1.boss.hp / s1.boss.maxHp) * 100));
+      lbl.textContent = `👹 張總監`; val.textContent = `${p}% | ${Math.ceil(s1.time)}s`;
+      bar.style.width = `${p}%`; bar.classList.add('boss-bar');
+    } else {
+      const p = Math.round(((s1.wave - 1) / 3) * 100);
+      lbl.textContent = `Wave ${s1.wave}/3`; val.textContent = `⏱️ ${Math.ceil(s1.time)}s`;
+      bar.style.width = `${p}%`;
+    }
+  } else if (stageId === 2 && s2) {
+    if (s2.boss) {
+      const p = Math.max(0, Math.round((s2.boss.hp / s2.boss.maxHp) * 100));
+      lbl.textContent = `👹 鍵盤俠皇`; val.textContent = `HP ${p}%`;
+      bar.style.width = `${p}%`; bar.classList.add('boss-bar');
+    } else {
+      const p = Math.min(100, Math.round((score / s2.goal) * 100));
+      lbl.textContent = `目標 ${s2.goal}`; val.textContent = `${p}%`;
+      bar.style.width = `${p}%`;
+    }
+  } else if (stageId === 3 && s3) {
+    if (s3.boss) {
+      const p = Math.max(0, Math.round((s3.boss.hp / s3.boss.maxHp) * 100));
+      lbl.textContent = `👹 三寶母艦`; val.textContent = `HP ${p}%`;
+      bar.style.width = `${p}%`; bar.classList.add('boss-bar');
+    } else {
+      const p = Math.round(((s3.wave - 1) / 3) * 100);
+      lbl.textContent = `編隊 ${s3.wave}/3`; val.textContent = `剩 ${s3.enemies.length} 機`;
+      bar.style.width = `${p}%`;
+    }
+  } else if (stageId === 4 && s4) {
+    const p = Math.round((s4.idx / 10) * 100);
+    lbl.textContent = `百萬智多星`; val.textContent = `Q${Math.min(10, s4.idx + 1)}/10`;
+    bar.style.width = `${p}%`;
+  } else if (stageId === 5 && s5) {
+    const p = Math.min(100, Math.round((s5.time / s5.goal) * 100));
+    lbl.textContent = s5.endless ? `🔥 無盡生存` : `堅持 ${s5.goal}s`;
+    val.textContent = `${s5.time.toFixed(2)}s`;
+    bar.style.width = `${p}%`;
+  } else if (stageId === 6 && s6) {
+    const p = Math.max(0, Math.round((s6.boss.hp / s6.boss.maxHp) * 100));
+    lbl.textContent = `👑 慣老闆 P${s6.phase}/3`; val.textContent = `HP ${p}%`;
+    bar.style.width = `${p}%`; bar.classList.add('boss-bar');
+  }
+}
+
+function hurtPlayer(msg = '受傷！') {
+  if (stageId === 1 && s1.invuln > 0) return;
+  if (stageId === 3 && s3.invuln > 0) return;
+  if (stageId === 5 && s5.invuln > 0) return;
+  if (stageId === 6 && s6.invuln > 0) return;
+
+  hearts--;
+  tookDamage = true;
+  combo = 0;
+  hurtFlash = 0.55;
+  shake = 14;
+  sfx('hurt');
+
+  if (stageId === 1) s1.invuln = 1.3;
+  if (stageId === 3) s3.invuln = 1.3;
+  if (stageId === 5) s5.invuln = 1.1;
+  if (stageId === 6) s6.invuln = 1.2;
+
+  addFloat(W / 2, H * 0.45, msg, '#ff4d6d', 22);
+  updateHud();
+  if (hearts <= 0) finishStage(stageId === 5 && s5 && s5.cleared20);
+}
+
+function triggerUltimate() {
+  if (ultEnergy < 100) return;
+  ultEnergy = 0;
+  sfx('ult');
+  shake = 12;
+  if (stageId === 5) {
+    bulletTime = 2.6;
+    addFloat(W / 2, H * 0.35, '⚡ 子彈時間啟動！(2.6s)', '#ffd166', 24);
+  } else if (stageId === 3 || (stageId === 6 && s6.phase === 2)) {
+    whiteFlash = 0.5;
+    if (stageId === 3) {
+      s3.eBullets = [];
+      s3.enemies.forEach(e => { e.hp -= 80 * atkMult(); burst(e.x, e.y, '#38bdf8', 10); });
+      if (s3.boss) damageS3Boss(180);
+    } else {
+      s6.eBullets = []; damageS6Boss(160);
+    }
+    addFloat(W / 2, H * 0.38, '⚡ EMP 電磁清屏必殺！', '#38bdf8', 24);
+  } else {
+    bulletTime = 3.5;
+    if (stageId === 1 && s1.boss) damageS1Boss(140);
+    if (stageId === 2 && s2.boss) damageS2Boss(160);
+    if (stageId === 6) damageS6Boss(150);
+    addFloat(W / 2, H * 0.38, '🔥 爆氣必殺＋慢動作！', '#ffd166', 24);
+  }
+  updateHud();
+}
+
+function startStage() {
+  unlockAudio();
+  document.getElementById('screen-brief').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-pause').classList.add('hidden');
+  document.getElementById('endless-banner').classList.add('hidden');
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('quiz-ui').style.display = stageId === 4 ? 'flex' : 'none';
+  resizeCanvas();
+
+  const extraHeart = (save.drk === 'boba' ? 1 : 0) + (save.up.shield || 0);
+  if (stageId === 5) maxHearts = 1 + (save.up.shield >= 1 ? 1 : 0);
+  else if (stageId === 4) maxHearts = 2 + (save.drk === 'boba' ? 1 : 0);
+  else maxHearts = 3 + extraHeart;
+
+  hearts = maxHearts;
+  tookDamage = false;
+  score = 0; combo = 0; ultEnergy = 0; bulletTime = 0;
+  hitstop = 0; shake = 0; hurtFlash = 0; whiteFlash = 0;
+  particles = []; floats = []; shockwaves = []; splatters = []; halves = []; slashTrail = [];
+
+  if (stageId === 1) initStage1();
+  if (stageId === 2) initStage2();
+  if (stageId === 3) initStage3();
+  if (stageId === 4) initStage4();
+  if (stageId === 5) initStage5();
+  if (stageId === 6) initStage6();
+
+  running = true; paused = false;
+  updateHud();
+  startBgm();
+
+  cancelAnimationFrame(rafId);
+  let last = performance.now();
+  function loop(now) {
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!paused) {
+      if (hitstop > 0) hitstop -= dt;
+      else update(dt);
+      draw();
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+function stopGame() {
+  running = false; paused = false;
+  stopBgm();
+  cancelAnimationFrame(rafId);
+}
+
+/* ==================== STAGE 1: 泡泡兄弟 (Pang) ==================== */
+const BUB_CFG = [
+  { r: 15, bounce: -390, col: '#38bdf8', txt: '小事' },
+  { r: 23, bounce: -460, col: '#a855f7', txt: '開會' },
+  { r: 33, bounce: -530, col: '#f97316', txt: '急件' },
+  { r: 44, bounce: -610, col: '#ef4444', txt: '加班' }
+];
+
+function initStage1() {
+  const timeBonus = save.drk === 'coffee' ? 1.15 : 1;
+  s1 = {
+    x: W / 2, targetX: W / 2, dir: 1, anim: 0, invuln: 0,
+    fireT: 0, doubleT: 0, stickyT: 0, slowT: 0,
+    wave: 1, time: Math.round(95 * timeBonus),
+    harpoons: [], bubbles: [], drops: [], boss: null, notes: []
+  };
+  spawnS1Wave(1);
+}
+
+function spawnS1Bubble(x, y, sz, dir) {
+  const c = BUB_CFG[sz];
+  s1.bubbles.push({ x, y, sz, r: c.r, col: c.col, txt: c.txt, vx: dir * (95 + (3 - sz) * 16) * DIFFS[save.diff].spd, vy: -110 });
+}
+
+function spawnS1Wave(w) {
+  s1.wave = w;
+  if (w === 1) { spawnS1Bubble(W * 0.3, H * 0.25, 2, 1); spawnS1Bubble(W * 0.7, H * 0.25, 2, -1); }
+  if (w === 2) { spawnS1Bubble(W * 0.25, H * 0.22, 3, 1); spawnS1Bubble(W * 0.75, H * 0.22, 2, -1); }
+  if (w === 3) { spawnS1Bubble(W * 0.25, H * 0.2, 3, 1); spawnS1Bubble(W * 0.75, H * 0.2, 3, -1); }
+}
+
+function damageS1Boss(raw) {
+  if (!s1.boss) return;
+  const d = Math.round(raw * atkMult());
+  s1.boss.hp = Math.max(0, s1.boss.hp - d);
+  s1.boss.flash = 1;
+  score += d;
+  burst(s1.boss.x, s1.boss.y, '#ffd166', 12);
+  addFloat(s1.boss.x, s1.boss.y - 25, `-${d}`, '#ffd166', 18);
+  if (s1.boss.hp <= 0) finishStage(true);
+}
+
+function updateStage1(dt) {
+  const floorY = H - 46;
+  s1.time -= dt;
+  if (s1.time <= 0) { finishStage(false); return; }
+  if (s1.invuln > 0) s1.invuln -= dt;
+  if (s1.doubleT > 0) s1.doubleT -= dt;
+  if (s1.stickyT > 0) s1.stickyT -= dt;
+  if (s1.slowT > 0) s1.slowT -= dt;
+
+  // 鍵盤與觸控跟隨移動
+  if (keys.left) s1.targetX = s1.x - 320 * dt;
+  if (keys.right) s1.targetX = s1.x + 320 * dt;
+  const dx = s1.targetX - s1.x;
+  if (Math.abs(dx) > 2) {
+    const step = Math.sign(dx) * Math.min(Math.abs(dx), 420 * dt);
+    s1.x = Math.max(24, Math.min(W - 24, s1.x + step));
+    s1.dir = Math.sign(dx);
+    s1.anim += dt * 12;
+  }
+
+  // 自動連發電光鉤爪
+  s1.fireT -= dt * fireMult();
+  const maxH = s1.doubleT > 0 ? 2 : 1;
+  if (s1.fireT <= 0 && s1.harpoons.length < maxH) {
+    s1.harpoons.push({ x: s1.x, y: floorY - 22, tipY: floorY - 22, stick: 0 });
+    s1.fireT = 0.42;
+    sfx('shoot');
+  }
+
+  for (let i = s1.harpoons.length - 1; i >= 0; i--) {
+    const h = s1.harpoons[i];
+    if (h.stick > 0) { h.stick -= dt; if (h.stick <= 0) s1.harpoons.splice(i, 1); }
+    else {
+      h.tipY -= 720 * dt;
+      if (h.tipY <= 52) {
+        if (s1.stickyT > 0) { h.tipY = 52; h.stick = 1.6; }
+        else { s1.harpoons.splice(i, 1); continue; }
+      }
+    }
+    let hit = false;
+    for (let j = s1.bubbles.length - 1; j >= 0; j--) {
+      const b = s1.bubbles[j];
+      if (Math.abs(h.x - b.x) < b.r + 7 && b.y + b.r >= h.tipY && b.y - b.r <= h.y) {
+        s1.bubbles.splice(j, 1); hit = true; sfx('pop'); burst(b.x, b.y, b.col, 14); gainUlt(7);
+        score += 50;
+        if (b.sz > 0) { spawnS1Bubble(b.x - 10, b.y, b.sz - 1, -1); spawnS1Bubble(b.x + 10, b.y, b.sz - 1, 1); }
+        else if (Math.random() < 0.3) {
+          const t = ['double', 'sticky', 'slow', 'heal', 'coin'][Math.floor(Math.random() * 5)];
+          s1.drops.push({ x: b.x, y: b.y, vy: -120, t });
+        }
+        break;
+      }
+    }
+    if (hit) { s1.harpoons.splice(i, 1); continue; }
+    if (s1.boss && Math.abs(h.x - s1.boss.x) < s1.boss.r + 8 && s1.boss.y + s1.boss.r >= h.tipY) {
+      s1.harpoons.splice(i, 1); damageS1Boss(55); gainUlt(6);
+    }
+  }
+
+  const simDt = dt * (s1.slowT > 0 || bulletTime > 0 ? 0.35 : 1);
+  for (let i = s1.bubbles.length - 1; i >= 0; i--) {
+    const b = s1.bubbles[i];
+    b.x += b.vx * simDt; b.vy += 680 * simDt; b.y += b.vy * simDt;
+    if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx = Math.abs(b.vx); }
+    if (b.x + b.r > W - 6) { b.x = W - 6 - b.r; b.vx = -Math.abs(b.vx); }
+    if (b.y + b.r > floorY) { b.y = floorY - b.r; b.vy = BUB_CFG[b.sz].bounce; }
+    if (Math.hypot(b.x - s1.x, b.y - (floorY - 18)) < b.r + 16) hurtPlayer('被壓力泡泡砸中!');
+  }
+
+  for (let i = s1.drops.length - 1; i >= 0; i--) {
+    const d = s1.drops[i];
+    d.vy += 420 * dt; d.y = Math.min(floorY - 14, d.y + d.vy * dt);
+    if (Math.hypot(d.x - s1.x, d.y - (floorY - 18)) < 34) {
+      s1.drops.splice(i, 1); sfx('win');
+      if (d.t === 'double') { s1.doubleT = 10; addFloat(s1.x, floorY - 45, '⚓ 雙發鉤爪!', '#38bdf8'); }
+      if (d.t === 'sticky') { s1.stickyT = 10; addFloat(s1.x, floorY - 45, '📌 貫穿釘槍!', '#ffd166'); }
+      if (d.t === 'slow')   { s1.slowT = 5; addFloat(s1.x, floorY - 45, '☕ 冰美式緩速!', '#06d6a0'); }
+      if (d.t === 'heal')   { hearts = Math.min(maxHearts, hearts + 1); addFloat(s1.x, floorY - 45, '❤️ 補血!', '#ff4d6d'); }
+      if (d.t === 'coin')   { save.coins += 20; addFloat(s1.x, floorY - 45, '🪙 +20 幣', '#ffd166'); }
+    }
+  }
+
+  // 波次推進與張總監 BOSS
+  if (!s1.boss && s1.bubbles.length === 0) {
+    if (s1.wave < 3) { spawnS1Wave(s1.wave + 1); showCutin(`WAVE ${s1.wave} / 3`, '壓力泡泡升級！'); }
+    else {
+      const mhp = Math.round(950 * DIFFS[save.diff].hp);
+      s1.boss = { x: W / 2, y: 125, vx: 95 * DIFFS[save.diff].spd, r: 54, hp: mhp, maxHp: mhp, flash: 0, atkT: 2.0 };
+      showCutin('⚠️ BOSS 登場', '甩鍋張總監！'); speak('這個急件下班前要看到！');
+    }
+  }
+  if (s1.boss) {
+    const bs = s1.boss, rage = bs.hp < bs.maxHp * 0.5 ? 1.55 : 1;
+    if (bs.flash > 0) bs.flash -= dt * 5;
+    bs.x += bs.vx * rage * simDt;
+    if (bs.x < bs.r + 14) { bs.x = bs.r + 14; bs.vx = Math.abs(bs.vx); }
+    if (bs.x > W - bs.r - 14) { bs.x = W - bs.r - 14; bs.vx = -Math.abs(bs.vx); }
+    bs.atkT -= simDt * rage;
+    if (bs.atkT <= 0) {
+      if (s1.bubbles.length < 3) spawnS1Bubble(bs.x, bs.y + 30, 2, Math.random() > 0.5 ? 1 : -1);
+      else s1.notes.push({ x: bs.x, y: bs.y + 30, vx: (s1.x - bs.x) * 0.55, vy: 220 * DIFFS[save.diff].spd });
+      bs.atkT = 2.6 / DIFFS[save.diff].spd;
+    }
+    for (let i = s1.notes.length - 1; i >= 0; i--) {
+      const n = s1.notes[i]; n.x += n.vx * simDt; n.y += n.vy * simDt;
+      if (Math.hypot(n.x - s1.x, n.y - (floorY - 18)) < 26) { s1.notes.splice(i, 1); hurtPlayer('被急件便條砸中!'); }
+      else if (n.y > H) s1.notes.splice(i, 1);
+    }
+  }
+  updateHud();
+}
+
+/* ==================== STAGE 2: 水果忍者 (Fruit Ninja) ==================== */
+const FRUITS = [
+  { name: '畫大餅西瓜', col: '#16a34a', inCol: '#ef4444', r: 34, pts: 60 },
+  { name: '鍵盤橘', col: '#f97316', inCol: '#fed7aa', r: 28, pts: 50 },
+  { name: '酸檸檬', col: '#facc15', inCol: '#fef9c3', r: 26, pts: 55 },
+  { name: '爛番茄', col: '#dc2626', inCol: '#fca5a5', r: 28, pts: 50 },
+  { name: '黃金香蕉', col: '#eab308', inCol: '#fef08a', r: 27, pts: 90 },
+  { name: '資安炸彈', col: '#0f172a', inCol: '#ef4444', r: 30, pts: 0, bomb: true }
+];
+
+function initStage2() {
+  s2 = { goal: DIFFS[save.diff].s2Goal, items: [], spawnT: 0.4, missed: 0, sliceCnt: 0, sliceT: 0, boss: null };
+}
+
+function damageS2Boss(raw) {
+  if (!s2.boss) return;
+  const d = Math.round(raw * atkMult());
+  s2.boss.hp = Math.max(0, s2.boss.hp - d);
+  s2.boss.flash = 1; hitstop = 0.045; shake = 12; sfx('slash');
+  burst(s2.boss.x, s2.boss.y, '#06d6a0', 22);
+  addFloat(s2.boss.x, s2.boss.y - 25, `斬破弱點 -${d}!`, '#ffd166', 22);
+  if (s2.boss.hp <= 0) finishStage(true);
+}
+
+function updateStage2(dt) {
+  const simDt = dt * (bulletTime > 0 ? 0.4 : 1);
+  s2.spawnT -= simDt;
+  if (s2.spawnT <= 0) {
+    const cnt = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < cnt; i++) {
+      const isBomb = Math.random() < (s2.boss ? 0.25 : 0.16);
+      const tpl = isBomb ? FRUITS[5] : FRUITS[Math.floor(Math.random() * 5)];
+      const x = 55 + Math.random() * (W - 110);
+      const g = 620 * DIFFS[save.diff].spd;
+      const vy = -Math.sqrt(2 * g * (H * (0.68 + Math.random() * 0.2)));
+      s2.items.push({ x, y: H + 35, vx: (W / 2 - x) * (0.35 + Math.random() * 0.35), vy, g, rot: 0, vr: (Math.random() - 0.5) * 5, tpl });
+    }
+    s2.spawnT = (s2.boss ? 1.45 : 1.15) / DIFFS[save.diff].spd;
+  }
+
+  if (s2.sliceT > 0) {
+    s2.sliceT -= dt;
+    if (s2.sliceT <= 0) {
+      if (s2.sliceCnt >= 3) {
+        const bonus = s2.sliceCnt * 45; score += bonus; gainUlt(18);
+        addFloat(W / 2, H * 0.35, `⚔️ ${s2.sliceCnt}連斬 COMBO BLITZ +${bonus}!`, '#06d6a0', 23);
+      }
+      s2.sliceCnt = 0;
+    }
+  }
+
+  for (let i = s2.items.length - 1; i >= 0; i--) {
+    const f = s2.items[i];
+    f.x += f.vx * simDt; f.vy += f.g * simDt; f.y += f.vy * simDt; f.rot += f.vr * simDt;
+    if (f.y > H + 70 && f.vy > 0) {
+      s2.items.splice(i, 1);
+      if (!f.tpl.bomb && !s2.boss) {
+        s2.missed++;
+        if (s2.missed >= 4) { s2.missed = 0; hurtPlayer('漏掉太多酸民水果!'); }
+      }
+    }
+  }
+
+  if (!s2.boss && score >= s2.goal) {
+    const mhp = Math.round(900 * DIFFS[save.diff].hp);
+    s2.boss = { x: W / 2, y: 150, vx: 85 * DIFFS[save.diff].spd, r: 58, hp: mhp, maxHp: mhp, flash: 0, line: null, lineT: 0.8 };
+    showCutin('⚠️ BOSS 登場', '鍵盤俠皇！沿發光弱點線斬爆他！'); speak('有種沿著弱點線斬我！');
+  }
+  if (s2.boss) {
+    const b = s2.boss;
+    if (b.flash > 0) b.flash -= dt * 5;
+    b.x += b.vx * simDt;
+    if (b.x < b.r + 20 || b.x > W - b.r - 20) b.vx *= -1;
+    b.lineT -= simDt;
+    if (b.lineT <= 0 && !b.line) {
+      const a = (Math.random() - 0.5) * 1.5;
+      b.line = { x1: b.x - Math.cos(a) * 80, y1: b.y - Math.sin(a) * 80, x2: b.x + Math.cos(a) * 80, y2: b.y + Math.sin(a) * 80, life: 2.6 };
+      b.lineT = 3.2 / DIFFS[save.diff].spd;
+    }
+    if (b.line) { b.line.life -= simDt; if (b.line.life <= 0) b.line = null; }
+  }
+  updateHud();
+}
+
+function sliceStage2(x1, y1, x2, y2) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  for (let i = s2.items.length - 1; i >= 0; i--) {
+    const f = s2.items[i];
+    if (distSeg(f.x, f.y, x1, y1, x2, y2) <= f.tpl.r + 16) {
+      s2.items.splice(i, 1);
+      if (f.tpl.bomb) {
+        whiteFlash = 0.7; sfx('bomb'); burst(f.x, f.y, '#ef4444', 30); hurtPlayer('切到資安炸彈！');
+      } else {
+        sfx('slash'); score += f.tpl.pts; s2.sliceCnt++; s2.sliceT = 0.22; gainUlt(6);
+        splatters.push({ x: f.x, y: f.y, col: f.tpl.inCol, r: f.tpl.r * 1.15, life: 2.8 });
+        const px = -Math.sin(ang), py = Math.cos(ang);
+        [-1, 1].forEach(s => halves.push({ x: f.x + px * s * 8, y: f.y + py * s * 8, vx: f.vx + px * s * 165, vy: f.vy - 80, rot: f.rot, vr: s * 8, r: f.tpl.r, col: f.tpl.col, inCol: f.tpl.inCol, side: s, life: 0.75 }));
+        burst(f.x, f.y, f.tpl.inCol, 12);
+        addFloat(f.x, f.y, `+${f.tpl.pts}`, '#06d6a0', 17);
+      }
+    }
+  }
+  if (s2.boss && s2.boss.line && distSeg(s2.boss.x, s2.boss.y, x1, y1, x2, y2) < s2.boss.r) {
+    s2.boss.line = null;
+    damageS2Boss(185);
+    gainUlt(14);
+  }
+}
+
+/* ==================== STAGE 3: 小蜜蜂空戰 (Galaga Auto-Fire) ==================== */
+function initStage3() {
+  s3 = {
+    x: W / 2, y: H - 90, bank: 0, invuln: 0, fireT: 0,
+    wpn: 'normal', wpnT: 0, wingman: 0,
+    wave: 1, bullets: [], eBullets: [], enemies: [], drops: [], boss: null
+  };
+  spawnS3Wave(1);
+}
+
+function spawnS3Wave(w) {
+  s3.wave = w;
+  const cols = 5, rows = w + 1;
+  const labels = ['違停無人機', '三寶機車', '逼車卡車', '逆向跑車'];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const fx = W * 0.16 + (W * 0.68 / (cols - 1)) * c;
+      const fy = 88 + r * 44;
+      s3.enemies.push({
+        x: c % 2 === 0 ? -40 : W + 40, y: 50 + r * 30,
+        fx, fy, state: 'enter', t: 0,
+        hp: (28 + w * 12) * DIFFS[save.diff].hp,
+        col: ['#f97316', '#ef4444', '#a855f7', '#eab308'][r % 4],
+        lbl: labels[r % 4], diveT: 2.5 + Math.random() * 5
+      });
+    }
+  }
+}
+
+function damageS3Boss(raw) {
+  if (!s3.boss) return;
+  const d = Math.round(raw * atkMult());
+  s3.boss.hp = Math.max(0, s3.boss.hp - d);
+  s3.boss.flash = 1; score += d;
+  if (s3.boss.hp <= 0) { burst(s3.boss.x, s3.boss.y, '#ffd166', 45); finishStage(true); }
+}
+
+function updateStage3(dt) {
+  const simDt = dt * (bulletTime > 0 ? 0.45 : 1);
+  if (s3.invuln > 0) s3.invuln -= dt;
+  if (s3.wpnT > 0) { s3.wpnT -= dt; if (s3.wpnT <= 0) s3.wpn = 'normal'; }
+  if (s3.wingman > 0) s3.wingman -= dt;
+
+  // 鍵盤支援
+  const kSpd = 340 * dt;
+  if (keys.left) { s3.x -= kSpd; s3.bank = -0.35; }
+  if (keys.right) { s3.x += kSpd; s3.bank = 0.35; }
+  if (keys.up) s3.y -= kSpd;
+  if (keys.down) s3.y += kSpd;
+  s3.x = Math.max(22, Math.min(W - 22, s3.x));
+  s3.y = Math.max(70, Math.min(H - 32, s3.y));
+  s3.bank *= 0.88;
+
+  // 全程自動射擊 (Auto-Fire)
+  s3.fireT -= dt * fireMult();
+  if (s3.fireT <= 0) {
+    const addB = (x, y, vx, vy, dmg, col = '#38bdf8', pierce = false) => s3.bullets.push({ x, y, vx, vy, dmg, col, pierce });
+    if (s3.wpn === 'normal') { addB(s3.x, s3.y - 22, 0, -680, 22); s3.fireT = 0.19; }
+    else if (s3.wpn === 'double') { addB(s3.x - 12, s3.y - 18, 0, -700, 22); addB(s3.x + 12, s3.y - 18, 0, -700, 22); s3.fireT = 0.17; }
+    else if (s3.wpn === 'spread') { addB(s3.x, s3.y - 22, 0, -680, 20); addB(s3.x - 10, s3.y - 18, -140, -650, 18); addB(s3.x + 10, s3.y - 18, 140, -650, 18); s3.fireT = 0.18; }
+    else if (s3.wpn === 'laser') { addB(s3.x, s3.y - 26, 0, -900, 34, '#06d6a0', true); s3.fireT = 0.22; }
+    if (s3.wingman > 0) {
+      addB(s3.x - 36, s3.y + 4, 0, -660, 14, '#ffd166');
+      addB(s3.x + 36, s3.y + 4, 0, -660, 14, '#ffd166');
+    }
+    sfx('shoot');
+  }
+
+  // 更新玩家子彈
+  for (let i = s3.bullets.length - 1; i >= 0; i--) {
+    const b = s3.bullets[i];
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.y < -20) { s3.bullets.splice(i, 1); continue; }
+    let used = false;
+    for (let j = s3.enemies.length - 1; j >= 0; j--) {
+      const e = s3.enemies[j];
+      if (Math.hypot(b.x - e.x, b.y - e.y) < 22) {
+        e.hp -= b.dmg * atkMult();
+        if (!b.pierce) used = true;
+        burst(b.x, b.y, '#ffd166', 4);
+        if (e.hp <= 0) {
+          s3.enemies.splice(j, 1); score += 80; gainUlt(6); sfx('pop'); burst(e.x, e.y, e.col, 14);
+          if (Math.random() < 0.22) {
+            const p = ['double', 'spread', 'laser', 'wingman', 'emp'][Math.floor(Math.random() * 5)];
+            s3.drops.push({ x: e.x, y: e.y, vy: 115, p });
+          }
+        }
+        if (used) break;
+      }
+    }
+    if (used) { s3.bullets.splice(i, 1); continue; }
+    if (s3.boss && Math.hypot(b.x - s3.boss.x, b.y - s3.boss.y) < s3.boss.r) {
+      damageS3Boss(b.dmg); gainUlt(2);
+      if (!b.pierce) s3.bullets.splice(i, 1);
+    }
+  }
+
+  // 更新小蜜蜂敵機 (進場 -> 編隊巡航 -> 俯衝轟炸)
+  const sway = Math.sin(bgTime * 2) * 26;
+  for (let i = s3.enemies.length - 1; i >= 0; i--) {
+    const e = s3.enemies[i];
+    if (e.state === 'enter') {
+      e.x += (e.fx + sway - e.x) * 4 * simDt;
+      e.y += (e.fy - e.y) * 4 * simDt;
+      if (Math.hypot(e.x - (e.fx + sway), e.y - e.fy) < 8) e.state = 'form';
+    } else if (e.state === 'form') {
+      e.x = e.fx + sway;
+      e.diveT -= simDt * DIFFS[save.diff].spd;
+      if (e.diveT <= 0) {
+        e.state = 'dive';
+        const dx = s3.x - e.x, dy = s3.y - e.y, len = Math.hypot(dx, dy) || 1;
+        e.vx = (dx / len) * 250 * DIFFS[save.diff].spd;
+        e.vy = (dy / len) * 250 * DIFFS[save.diff].spd;
+        s3.eBullets.push({ x: e.x, y: e.y + 14, vx: (dx / len) * 240, vy: (dy / len) * 240 });
+      }
+    } else {
+      e.x += e.vx * simDt; e.y += e.vy * simDt;
+      if (e.y > H + 30) { e.y = -20; e.state = 'enter'; e.diveT = 3 + Math.random() * 4; }
+    }
+    if (Math.hypot(e.x - s3.x, e.y - s3.y) < 26) { s3.enemies.splice(i, 1); hurtPlayer('被三寶敵機撞擊!'); }
+  }
+
+  // 火力膠囊
+  for (let i = s3.drops.length - 1; i >= 0; i--) {
+    const d = s3.drops[i]; d.y += d.vy * dt;
+    if (Math.hypot(d.x - s3.x, d.y - s3.y) < 32) {
+      s3.drops.splice(i, 1); sfx('win');
+      if (d.p === 'emp') { s3.eBullets = []; whiteFlash = 0.4; addFloat(s3.x, s3.y - 30, '⚡ EMP 清屏!', '#38bdf8'); }
+      else if (d.p === 'wingman') { s3.wingman = 12; addFloat(s3.x, s3.y - 30, '🛸 雙翼僚機!', '#ffd166'); }
+      else { s3.wpn = d.p; s3.wpnT = 12; addFloat(s3.x, s3.y - 30, `🔫 ${d.p.toUpperCase()}!`, '#06d6a0'); }
+    } else if (d.y > H + 20) s3.drops.splice(i, 1);
+  }
+
+  // 敵方子彈
+  for (let i = s3.eBullets.length - 1; i >= 0; i--) {
+    const eb = s3.eBullets[i]; eb.x += eb.vx * simDt; eb.y += eb.vy * simDt;
+    if (Math.hypot(eb.x - s3.x, eb.y - s3.y) < 16) { s3.eBullets.splice(i, 1); hurtPlayer('被三寶彈幕擊中!'); }
+    else if (eb.y > H + 20 || eb.x < -20 || eb.x > W + 20) s3.eBullets.splice(i, 1);
+  }
+
+  // 波次推進與母艦 BOSS
+  if (!s3.boss && s3.enemies.length === 0) {
+    if (s3.wave < 3) { spawnS3Wave(s3.wave + 1); showCutin(`編隊 ${s3.wave} / 3`, '三寶俯衝加速！'); }
+    else {
+      const mhp = Math.round(1400 * DIFFS[save.diff].hp);
+      s3.boss = { x: W / 2, y: 120, vx: 80 * DIFFS[save.diff].spd, r: 62, hp: mhp, maxHp: mhp, flash: 0, atkT: 1.5 };
+      showCutin('⚠️ BOSS 警報', '三寶巨型母艦現身！'); speak('三寶母艦違停降臨！');
+    }
+  }
+  if (s3.boss) {
+    const b = s3.boss;
+    if (b.flash > 0) b.flash -= dt * 5;
+    b.x += b.vx * simDt;
+    if (b.x < b.r + 16 || b.x > W - b.r - 16) b.vx *= -1;
+    b.atkT -= simDt;
+    if (b.atkT <= 0) {
+      for (let k = -2; k <= 2; k++) {
+        const a = Math.PI / 2 + k * 0.24;
+        s3.eBullets.push({ x: b.x, y: b.y + 38, vx: Math.cos(a) * 230 * DIFFS[save.diff].spd, vy: Math.sin(a) * 230 * DIFFS[save.diff].spd });
+      }
+      b.atkT = 1.65 / DIFFS[save.diff].spd;
+    }
+  }
+  updateHud();
+}
+
+/* ==================== STAGE 4: 百萬智多星 (26 題庫 + 八卦雲霧) ==================== */
+const Q_BANK = [
+  { q: '在台灣職場聽到主管說「我們公司就像一個大家庭」，通常代表？', o: ['年底發十個月年終', '準備叫你無償加班共體時艱', '老闆幫你付房租', '下午三點準時下班'], a: 1 },
+  { q: '依據台灣《勞基法》，一般勞工每日正常工作時間不得超過幾小時？', o: ['6 小時', '8 小時', '10 小時', '12 小時'], a: 1 },
+  { q: '收到簡訊「包裹地址不詳，請點擊短網址補填信用卡」，正確做法是？', o: ['立刻填寫', '轉發給同事', '釣魚詐騙，直接刪除並撥165查證', '回傳身分證字號'], a: 2 },
+  { q: '台灣手搖飲點「微糖」通常大約是幾分糖？', o: ['1 分糖', '3 分糖', '7 分糖', '10 分糖'], a: 1 },
+  { q: '台灣著名的「165」專線提供什麼服務？', o: ['訂披薩', '反詐騙諮詢專線', '氣象預報', '叫車專線'], a: 1 },
+  { q: '台灣最高峰是哪一座山？', o: ['雪山', '玉山', '阿里山', '合歡山'], a: 1 },
+  { q: '搶演唱會門票出現 HTTP「502 Bad Gateway」代表？', o: ['免費升等 VIP', '伺服器塞爆或閘道錯誤當機', '滑鼠沒電', '票價打五折'], a: 1 },
+  { q: '開車遇到救護車鳴笛靠近時，依交通規則應如何處置？', o: ['加速超車', '立刻向左右兩側避讓通行', '停在路中央拍照', '跟著闖紅燈'], a: 1 },
+  { q: '經典街機《泡泡兄弟》(Pang) 射中大泡泡後會發生什麼？', o: ['直接消失', '分裂成兩顆較小的彈跳泡泡', '變成跑車', '畫面黑屏'], a: 1 },
+  { q: '在《水果忍者》中切到什麼東西會扣血或結束？', o: ['西瓜', '香蕉', '冒火花的炸彈', '柳丁'], a: 2 },
+  { q: '人體壓力極大時，體內哪種荷爾蒙會明顯上升？', o: ['皮質醇（壓力荷爾蒙）', '葉綠素', '玻尿酸', '胰島素'], a: 0 },
+  { q: '網頁開發中用來控制版面樣式與顏色的語言是？', o: ['HTML', 'CSS', 'SQL', 'MP3'], a: 1 },
+  { q: '過年被親戚問「薪水多少、何時結婚」，最能反將一軍的回應是？', o: ['阿姨你今年體重跟血壓還好嗎？', '把存摺印出來發', '躲廁所哭', '把紅包退回去'], a: 0 },
+  { q: '下列哪組密碼最容易被駭客一秒破解？', o: ['123456', 'P@ss!9xK#2mQ', 'Tr4v3l_TW!88', '隨機16位英數符號'], a: 0 },
+  { q: '「週一症候群」最常在星期幾的晚上發作？', o: ['星期五晚上', '星期日晚上', '星期三中午', '星期六早上'], a: 1 },
+  { q: '咖啡中讓人提神的主要活性成分是？', o: ['咖啡因', '澱粉', '碳酸鈣', '酒精'], a: 0 },
+  { q: '深呼吸「4-7-8 法則」有助於活化哪個神經系統來降壓？', o: ['副交感神經', '坐骨神經', '視神經', '聽神經'], a: 0 },
+  { q: '地球繞太陽公轉一圈大約需要多久？', o: ['24 小時', '30 天', '365.25 天', '10 年'], a: 2 },
+  { q: '經典射擊遊戲《小蜜蜂》(Galaga) 最招牌的敵機行為是？', o: ['在原地種菜', '排成編隊後成群俯衝轟炸', '幫玩家補血', '跟玩家玩剪刀石頭布'], a: 1 },
+  { q: '「已讀不回」在職場心理學上通常代表對方正在？', o: ['思考怎麼甩鍋或假裝沒看到', '正在幫你寫加薪簽呈', '手機掉進咖啡杯', '立刻衝過來幫你'], a: 0 },
+  { q: '網路上自稱「飆股老師保證月賺50%」，這通常是？', o: ['慈善機構', '投資詐騙集團', '金管會官方活動', '銀行定存'], a: 1 },
+  { q: '1 GB 的資料容量在二進位標準中約等於多少 MB？', o: ['100 MB', '512 MB', '1024 MB', '2048 MB'], a: 2 },
+  { q: '下列哪種水果屬於「柑橘類」？', o: ['西瓜', '柳丁', '草莓', '鳳梨'], a: 1 },
+  { q: '台灣高鐵南北兩端目前的終點站分別是？', o: ['基隆與屏東', '南港與左營', '台北與高雄', '板橋與台南'], a: 1 },
+  { q: '如果一打雞蛋有 12 顆，半打加上 3 顆總共有幾顆？', o: ['6 顆', '9 顆', '12 顆', '15 顆'], a: 1 },
+  { q: '在《是男人就堅持20秒》中，貼近子彈邊緣閃過被稱為什麼？', o: ['擦彈 (GRAZE)', '全壘打', '越位', '三振'], a: 0 }
+];
+const Q_PRIZES = [1000, 3000, 8000, 20000, 50000, 100000, 250000, 500000, 750000, 1000000];
+
+function initStage4() {
+  const pool = [...Q_BANK].sort(() => Math.random() - 0.5).slice(0, 10);
+  s4 = { list: pool, idx: 0, locked: false, qTimer: 12, ll: { '5050': true, call: true, aud: true } };
+  ['5050', 'call', 'aud'].forEach(k => document.getElementById(`ll-${k}`).classList.remove('used'));
+  document.getElementById('quiz-modal').classList.add('hidden');
+  renderS4Question();
+}
+
+function renderS4Question() {
+  const q = s4.list[s4.idx];
+  s4.locked = false;
+  s4.qTimer = (s4.idx < 5 ? 12 : 9) * (save.drk === 'coffee' ? 1.15 : 1);
+  document.getElementById('quiz-q-num').textContent = `第 ${s4.idx + 1} / 10 題`;
+  document.getElementById('quiz-q-prize').textContent = `$${Q_PRIZES[s4.idx].toLocaleString()}`;
+  document.getElementById('quiz-q-text').textContent = q.q;
+
+  const lad = document.getElementById('quiz-ladder');
+  lad.innerHTML = '';
+  for (let i = 9; i >= 0; i--) {
+    const cls = i === s4.idx ? 'now' : i < s4.idx ? 'done' : '';
+    lad.innerHTML += `<div class="lad-item ${cls}"><span>Q${i + 1}</span><span>$${Q_PRIZES[i] >= 10000 ? (Q_PRIZES[i] / 10000) + '萬' : Q_PRIZES[i]}</span></div>`;
+  }
+
+  const opts = document.getElementById('quiz-opts');
+  opts.innerHTML = '';
+  const keysLbl = ['A', 'B', 'C', 'D'];
+  q.o.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-opt'; b.id = `qo-${i}`;
+    b.innerHTML = `<strong style="color:#ffd166;">${keysLbl[i]}.</strong><span>${txt}</span>`;
+    b.onclick = () => answerS4(i);
+    opts.appendChild(b);
+  });
+
+  // 第 4、7、10 題大姑媽八卦催婚雲霧突襲
+  if (s4.idx === 3 || s4.idx === 6 || s4.idx === 9) {
+    const layer = document.createElement('div');
+    layer.id = 'nag-cloud-layer';
+    const nags = ['💬 什麼時候結婚？(點我拍散!)', '💬 年終領多少啊？(點我拍散!)', '💬 表哥都買房了！(點我拍散!)'];
+    nags.forEach((txt, idx) => {
+      const c = document.createElement('button');
+      c.className = 'nag-cloud';
+      c.textContent = txt;
+      c.style.left = `${8 + idx * 14}%`;
+      c.style.top = `${10 + idx * 28}%`;
+      c.onclick = e => { e.stopPropagation(); sfx('pop'); c.remove(); };
+      layer.appendChild(c);
+    });
+    opts.appendChild(layer);
+    speak('阿你什麼時候要結婚啦！');
+  }
+  updateHud();
+}
+
+function answerS4(choice) {
+  if (s4.locked) return;
+  s4.locked = true;
+  document.getElementById('quiz-modal').classList.add('hidden');
+  const q = s4.list[s4.idx];
+  const btn = document.getElementById(`qo-${choice}`);
+  if (btn) btn.classList.add('locked');
+  sfx('beep');
+
+  setTimeout(() => {
+    if (!running || stageId !== 4) return;
+    if (btn) btn.classList.remove('locked');
+    if (choice === q.a) {
+      if (btn) btn.classList.add('correct');
+      score += 200 + s4.idx * 80; sfx('win'); burst(W / 2, H * 0.3, '#ffd166', 24);
+      setTimeout(() => {
+        if (!running) return;
+        s4.idx++;
+        if (s4.idx >= 10) finishStage(true);
+        else renderS4Question();
+      }, 950);
+    } else {
+      if (btn) btn.classList.add('wrong');
+      const corr = document.getElementById(`qo-${q.a}`);
+      if (corr) corr.classList.add('correct');
+      hurtPlayer(choice === -1 ? '時間到！淘汰扣心!' : '答錯扣心!');
+      if (hearts > 0) {
+        setTimeout(() => {
+          if (!running) return;
+          s4.idx++;
+          if (s4.idx >= 10) finishStage(true);
+          else renderS4Question();
+        }, 1250);
+      }
+    }
+  }, 650);
+}
+
+function useLifeline(k) {
+  if (!s4.ll[k] || s4.locked) return;
+  s4.ll[k] = false;
+  document.getElementById(`ll-${k}`).classList.add('used');
+  const q = s4.list[s4.idx], modal = document.getElementById('quiz-modal');
+  sfx('ult');
+  if (k === '5050') {
+    [0, 1, 2, 3].filter(i => i !== q.a).sort(() => Math.random() - 0.5).slice(0, 2)
+      .forEach(i => document.getElementById(`qo-${i}`).classList.add('elim'));
+  } else if (k === 'call') {
+    modal.classList.remove('hidden');
+    modal.innerHTML = `<strong style="color:#ffd166;">📞 叩應親友：資深工程師</strong><p style="font-size:13px;margin:8px 0;">「這題我 90% 確定是 <strong style="color:#06d6a0;font-size:16px;">${['A', 'B', 'C', 'D'][q.a]}</strong>！快按！」</p><button class="btn-sec" style="width:100%;" onclick="document.getElementById('quiz-modal').classList.add('hidden')">掛電話</button>`;
+  } else if (k === 'aud') {
+    const p = [9, 9, 9, 9]; p[q.a] = 73;
+    modal.classList.remove('hidden');
+    modal.innerHTML = `<strong style="color:#ffd166;display:block;margin-bottom:8px;">📊 現場觀眾投票</strong>` +
+      p.map((v, i) => `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;"><b>${['A', 'B', 'C', 'D'][i]}</b><div style="flex:1;height:10px;background:#1e293b;border-radius:5px;overflow:hidden;"><div style="width:${v}%;height:100%;background:${i === q.a ? '#06d6a0' : '#38bdf8'};"></div></div><span>${v}%</span></div>`).join('') +
+      `<button class="btn-sec" style="width:100%;margin-top:6px;" onclick="document.getElementById('quiz-modal').classList.add('hidden')">關閉</button>`;
+  }
+}
+
+function updateStage4(dt) {
+  if (!s4.locked) {
+    s4.qTimer -= dt;
+    document.getElementById('quiz-q-timer').textContent = `⏱️ ${Math.max(0, s4.qTimer).toFixed(1)}s`;
+    if (s4.qTimer <= 0) answerS4(-1);
+  }
+}
+
+/* ==================== STAGE 5: 是男人就堅持 20 秒 ==================== */
+function initStage5() {
+  s5 = {
+    x: W / 2, y: H * 0.65, invuln: 0,
+    time: 0, goal: DIFFS[save.diff].s5Goal,
+    cleared20: false, endless: false,
+    bullets: [], lasers: [], spawnT: 0.25, laserT: 5.5, spiralT: 10.2, spiralAng: 0
+  };
+}
+
+function continueEndless() {
+  s5.endless = true;
+  paused = false;
+  document.getElementById('endless-banner').classList.add('hidden');
+}
+
+function updateStage5(dt) {
+  const simDt = dt * (bulletTime > 0 ? 0.38 : 1);
+  s5.time += dt;
+  score = Math.round(s5.time * 100);
+  if (s5.invuln > 0) s5.invuln -= dt;
+
+  // 鍵盤支援 (+Shift 精準慢速)
+  const spd = (keys.shift ? 145 : 310) * dt;
+  if (keys.left) s5.x -= spd;
+  if (keys.right) s5.x += spd;
+  if (keys.up) s5.y -= spd;
+  if (keys.down) s5.y += spd;
+  s5.x = Math.max(14, Math.min(W - 14, s5.x));
+  s5.y = Math.max(58, Math.min(H - 18, s5.y));
+
+  // 達成 20s / 30s / 45s 目標彈出真男人認證
+  if (!s5.cleared20 && s5.time >= s5.goal) {
+    s5.cleared20 = true;
+    unlockAch('c5');
+    paused = true;
+    sfx('win');
+    speak('恭喜獲得真男人認證！');
+    document.getElementById('endless-msg').textContent = `你已成功堅持滿 ${s5.goal}.00 秒！要直接過關領獎，還是繼續挑戰無盡生存紀錄？`;
+    document.getElementById('endless-banner').classList.remove('hidden');
+    return;
+  }
+  if (s5.time >= 30) unlockAch('s5_30');
+
+  const dSpd = DIFFS[save.diff].spd;
+  // 0~5s+: 四面八方高速追蹤紅球
+  s5.spawnT -= simDt;
+  if (s5.spawnT <= 0) {
+    const side = Math.floor(Math.random() * 4);
+    let bx = side === 0 ? -10 : side === 1 ? W + 10 : Math.random() * W;
+    let by = side === 2 ? 40 : side === 3 ? H + 10 : 50 + Math.random() * (H - 60);
+    const dx = s5.x - bx, dy = s5.y - by, len = Math.hypot(dx, dy) || 1;
+    const isBlue = s5.time >= 5 && Math.random() < 0.35;
+    const isBounce = s5.time >= 15 && Math.random() < 0.22;
+    const bSpd = (isBlue ? 310 : isBounce ? 200 : 195 + s5.time * 4.5) * dSpd;
+    s5.bullets.push({
+      x: bx, y: by, vx: (dx / len) * bSpd, vy: (dy / len) * bSpd,
+      r: isBounce ? 11 : isBlue ? 5.5 : 6.5,
+      col: isBounce ? '#ffd166' : isBlue ? '#38bdf8' : '#ff4d6d',
+      bounce: isBounce ? 2 : 0, grazed: false
+    });
+    s5.spawnT = Math.max(0.09, (0.38 - s5.time * 0.011) / dSpd);
+  }
+
+  // 5s+: 瞄準紅線預警雷射
+  if (s5.time >= 5) {
+    s5.laserT -= simDt;
+    if (s5.laserT <= 0) {
+      const horiz = Math.random() > 0.5;
+      s5.lasers.push({ horiz, pos: horiz ? s5.y : s5.x, warn: 1.0, fire: 0.35 });
+      s5.laserT = Math.max(1.4, (3.2 - s5.time * 0.06) / dSpd);
+    }
+  }
+
+  // 10s+: 中心旋轉螺旋彈幕
+  if (s5.time >= 10) {
+    s5.spiralT -= simDt;
+    if (s5.spiralT <= 0) {
+      s5.spiralAng += 0.55;
+      for (let k = 0; k < 4; k++) {
+        const a = s5.spiralAng + k * (Math.PI / 2);
+        s5.bullets.push({ x: W / 2, y: H * 0.32, vx: Math.cos(a) * 180 * dSpd, vy: Math.sin(a) * 180 * dSpd, r: 6, col: '#a855f7', bounce: 0, grazed: false });
+      }
+      s5.spiralT = 0.55 / dSpd;
+    }
+  }
+
+  const hitR = save.wpn === 'focus' ? 4.2 : 5.5;
+  for (let i = s5.bullets.length - 1; i >= 0; i--) {
+    const b = s5.bullets[i];
+    b.x += b.vx * simDt; b.y += b.vy * simDt;
+    if (b.bounce > 0) {
+      if (b.x < 8 || b.x > W - 8) { b.vx *= -1; b.bounce--; }
+      if (b.y < 52 || b.y > H - 8) { b.vy *= -1; b.bounce--; }
+    }
+    const dist = Math.hypot(b.x - s5.x, b.y - s5.y);
+    if (dist < b.r + hitR) {
+      s5.bullets.splice(i, 1);
+      hurtPlayer('被彈幕擊中！');
+      continue;
+    } else if (!b.grazed && dist < b.r + hitR + 18) {
+      b.grazed = true;
+      gainUlt(9); sfx('graze');
+      burst(s5.x, s5.y, '#38bdf8', 5);
+      addFloat(s5.x, s5.y - 18, 'GRAZE!', '#38bdf8', 13);
+    }
+    if (b.x < -30 || b.x > W + 30 || b.y < 20 || b.y > H + 30) s5.bullets.splice(i, 1);
+  }
+
+  for (let i = s5.lasers.length - 1; i >= 0; i--) {
+    const l = s5.lasers[i];
+    if (l.warn > 0) l.warn -= simDt;
+    else {
+      l.fire -= simDt;
+      const d = l.horiz ? Math.abs(s5.y - l.pos) : Math.abs(s5.x - l.pos);
+      if (d < 12) hurtPlayer('被奪命雷射擊中!');
+      if (l.fire <= 0) s5.lasers.splice(i, 1);
+    }
+  }
+  updateHud();
+}
+
+/* ==================== STAGE 6: 終極決戰．血汗慣老闆 (3 階段融合) ==================== */
+function initStage6() {
+  const mhp = Math.round(900 * DIFFS[save.diff].hp);
+  s6 = {
+    phase: 1, x: W / 2, y: H - 70, targetX: W / 2, invuln: 0, fireT: 0,
+    harpoons: [], bubbles: [], bullets: [], eBullets: [],
+    boss: { x: W / 2, y: 125, vx: 95 * DIFFS[save.diff].spd, r: 58, hp: mhp, maxHp: mhp, flash: 0, atkT: 1.5, line: null, lineT: 1.2 }
+  };
+  showCutin('👑 FINAL PHASE 1/3', '泡泡兄弟模式：擊破壓力泡泡並打擊慣老闆！');
+}
+
+function damageS6Boss(raw) {
+  const d = Math.round(raw * atkMult());
+  s6.boss.hp = Math.max(0, s6.boss.hp - d);
+  s6.boss.flash = 1; score += d;
+  burst(s6.boss.x, s6.boss.y, '#ffd166', 12);
+  if (s6.boss.hp <= 0) {
+    if (s6.phase === 1) {
+      s6.phase = 2; s6.bubbles = []; s6.harpoons = [];
+      s6.boss.maxHp = Math.round(1200 * DIFFS[save.diff].hp); s6.boss.hp = s6.boss.maxHp;
+      showCutin('🚀 FINAL PHASE 2/3', '小蜜蜂空戰模式：躲避雷射轟爆血汗機甲！'); speak('啟動血汗壓榨機甲！');
+    } else if (s6.phase === 2) {
+      s6.phase = 3; s6.bullets = []; s6.eBullets = [];
+      s6.boss.maxHp = Math.round(1000 * DIFFS[save.diff].hp); s6.boss.hp = s6.boss.maxHp;
+      showCutin('⚔️ FINAL PHASE 3/3', '極限閃避＋水果忍者處決：滑動斬破弱點核心！'); speak('不可能！我可是總裁啊！');
+    } else {
+      burst(s6.boss.x, s6.boss.y, '#ffd166', 50);
+      finishStage(true);
+    }
+  }
+}
+
+function updateStage6(dt) {
+  const simDt = dt * (bulletTime > 0 ? 0.42 : 1);
+  if (s6.invuln > 0) s6.invuln -= dt;
+  const b = s6.boss;
+  if (b.flash > 0) b.flash -= dt * 5;
+  b.x += b.vx * simDt;
+  if (b.x < b.r + 18 || b.x > W - b.r - 18) b.vx *= -1;
+
+  if (s6.phase === 1) {
+    const floorY = H - 46;
+    if (keys.left) s6.targetX = s6.x - 320 * dt;
+    if (keys.right) s6.targetX = s6.x + 320 * dt;
+    s6.x += Math.sign(s6.targetX - s6.x) * Math.min(Math.abs(s6.targetX - s6.x), 420 * dt);
+    s6.x = Math.max(24, Math.min(W - 24, s6.x));
+    s6.y = floorY - 18;
+
+    s6.fireT -= dt * fireMult();
+    if (s6.fireT <= 0 && s6.harpoons.length < 2) {
+      s6.harpoons.push({ x: s6.x, y: floorY - 20, tipY: floorY - 20 });
+      s6.fireT = 0.38; sfx('shoot');
+    }
+    for (let i = s6.harpoons.length - 1; i >= 0; i--) {
+      const h = s6.harpoons[i]; h.tipY -= 720 * dt;
+      if (h.tipY <= 52) { s6.harpoons.splice(i, 1); continue; }
+      if (Math.abs(h.x - b.x) < b.r && b.y + b.r >= h.tipY) { s6.harpoons.splice(i, 1); damageS6Boss(55); gainUlt(6); continue; }
+      for (let j = s6.bubbles.length - 1; j >= 0; j--) {
+        const bb = s6.bubbles[j];
+        if (Math.abs(h.x - bb.x) < bb.r + 6 && bb.y + bb.r >= h.tipY) {
+          s6.bubbles.splice(j, 1); s6.harpoons.splice(i, 1); sfx('pop'); burst(bb.x, bb.y, bb.col, 12); break;
+        }
+      }
+    }
+    b.atkT -= simDt;
+    if (b.atkT <= 0 && s6.bubbles.length < 4) {
+      s6.bubbles.push({ x: b.x, y: b.y + 30, r: 28, col: '#ef4444', vx: (Math.random() > 0.5 ? 1 : -1) * 120 * DIFFS[save.diff].spd, vy: -80 });
+      b.atkT = 2.0 / DIFFS[save.diff].spd;
+    }
+    for (const bb of s6.bubbles) {
+      bb.x += bb.vx * simDt; bb.vy += 650 * simDt; bb.y += bb.vy * simDt;
+      if (bb.x < bb.r + 6 || bb.x > W - bb.r - 6) bb.vx *= -1;
+      if (bb.y > floorY - bb.r) { bb.y = floorY - bb.r; bb.vy = -500; }
+      if (Math.hypot(bb.x - s6.x, bb.y - s6.y) < bb.r + 16) hurtPlayer('被慣老闆壓力砸中!');
+    }
+  } else if (s6.phase === 2) {
+    const kSpd = 320 * dt;
+    if (keys.left) s6.x -= kSpd; if (keys.right) s6.x += kSpd;
+    if (keys.up) s6.y -= kSpd; if (keys.down) s6.y += kSpd;
+    s6.x = Math.max(22, Math.min(W - 22, s6.x)); s6.y = Math.max(80, Math.min(H - 30, s6.y));
+
+    s6.fireT -= dt * fireMult();
+    if (s6.fireT <= 0) {
+      s6.bullets.push({ x: s6.x - 10, y: s6.y - 20, vy: -720 }, { x: s6.x + 10, y: s6.y - 20, vy: -720 });
+      s6.fireT = 0.16; sfx('shoot');
+    }
+    for (let i = s6.bullets.length - 1; i >= 0; i--) {
+      const bl = s6.bullets[i]; bl.y += bl.vy * dt;
+      if (Math.hypot(bl.x - b.x, bl.y - b.y) < b.r) { s6.bullets.splice(i, 1); damageS6Boss(16); gainUlt(1.5); }
+      else if (bl.y < -10) s6.bullets.splice(i, 1);
+    }
+    b.atkT -= simDt;
+    if (b.atkT <= 0) {
+      for (let k = -2; k <= 2; k++) {
+        const a = Math.PI / 2 + k * 0.28;
+        s6.eBullets.push({ x: b.x, y: b.y + 36, vx: Math.cos(a) * 240 * DIFFS[save.diff].spd, vy: Math.sin(a) * 240 * DIFFS[save.diff].spd });
+      }
+      b.atkT = 1.15 / DIFFS[save.diff].spd;
+    }
+    for (let i = s6.eBullets.length - 1; i >= 0; i--) {
+      const eb = s6.eBullets[i]; eb.x += eb.vx * simDt; eb.y += eb.vy * simDt;
+      if (Math.hypot(eb.x - s6.x, eb.y - s6.y) < 16) { s6.eBullets.splice(i, 1); hurtPlayer('被壓榨彈幕擊中!'); }
+      else if (eb.y > H + 20) s6.eBullets.splice(i, 1);
+    }
+  } else {
+    // Phase 3: 彈幕閃避 + 弱點斬擊處決
+    b.atkT -= simDt;
+    if (b.atkT <= 0) {
+      for (let k = 0; k < 6; k++) {
+        const a = bgTime * 2 + k * (Math.PI / 3);
+        s6.eBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 200 * DIFFS[save.diff].spd, vy: Math.sin(a) * 200 * DIFFS[save.diff].spd });
+      }
+      b.atkT = 0.85 / DIFFS[save.diff].spd;
+    }
+    b.lineT -= simDt;
+    if (b.lineT <= 0 && !b.line) {
+      const a = (Math.random() - 0.5) * 1.4;
+      b.line = { x1: b.x - Math.cos(a) * 85, y1: b.y - Math.sin(a) * 85, x2: b.x + Math.cos(a) * 85, y2: b.y + Math.sin(a) * 85, life: 2.8 };
+      b.lineT = 3.0;
+    }
+    if (b.line) { b.line.life -= simDt; if (b.line.life <= 0) b.line = null; }
+    for (let i = s6.eBullets.length - 1; i >= 0; i--) {
+      const eb = s6.eBullets[i]; eb.x += eb.vx * simDt; eb.y += eb.vy * simDt;
+      if (Math.hypot(eb.x - s6.x, eb.y - s6.y) < 13) { s6.eBullets.splice(i, 1); hurtPlayer('被暴走彈幕擦傷!'); }
+      else if (eb.y > H + 20 || eb.y < 20 || eb.x < -20 || eb.x > W + 20) s6.eBullets.splice(i, 1);
+    }
+  }
+  updateHud();
+}
+
+/* ==================== 主更新迴圈 ==================== */
+function update(dt) {
+  bgTime += dt;
+  if (shake > 0) shake = Math.max(0, shake - dt * 32);
+  if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 1.6);
+  if (whiteFlash > 0) whiteFlash = Math.max(0, whiteFlash - dt * 2.2);
+  if (bulletTime > 0) bulletTime = Math.max(0, bulletTime - dt);
+
+  if (stageId === 1) updateStage1(dt);
+  else if (stageId === 2) updateStage2(dt);
+  else if (stageId === 3) updateStage3(dt);
+  else if (stageId === 4) updateStage4(dt);
+  else if (stageId === 5) updateStage5(dt);
+  else if (stageId === 6) updateStage6(dt);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i]; f.y -= 46 * dt; f.life -= dt;
+    if (f.life <= 0) floats.splice(i, 1);
+  }
+  for (let i = shockwaves.length - 1; i >= 0; i--) {
+    const s = shockwaves[i]; s.life -= dt; s.r = s.maxR * (1 - s.life / s.max);
+    if (s.life <= 0) shockwaves.splice(i, 1);
+  }
+  for (let i = splatters.length - 1; i >= 0; i--) { splatters[i].life -= dt; if (splatters[i].life <= 0) splatters.splice(i, 1); }
+  for (let i = halves.length - 1; i >= 0; i--) {
+    const h = halves[i]; h.x += h.vx * dt; h.vy += 650 * dt; h.y += h.vy * dt; h.rot += h.vr * dt; h.life -= dt;
+    if (h.life <= 0) halves.splice(i, 1);
+  }
+  for (let i = slashTrail.length - 1; i >= 0; i--) { slashTrail[i].life -= dt; if (slashTrail[i].life <= 0) slashTrail.splice(i, 1); }
+}
+
+/* ==================== 高解析度多層向量繪圖 ==================== */
+function drawFighter(x, y, bank = 0, col = '#38bdf8') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(bank);
+  // 雙噴射尾焰
+  ctx.fillStyle = Math.sin(bgTime * 40) > 0 ? '#ffd166' : '#ff4d6d';
+  ctx.beginPath(); ctx.moveTo(-9, 14); ctx.lineTo(-5, 28 + Math.random() * 8); ctx.lineTo(-1, 14); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1, 14); ctx.lineTo(5, 28 + Math.random() * 8); ctx.lineTo(9, 14); ctx.fill();
+  // 機身
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(20, 14); ctx.lineTo(7, 10); ctx.lineTo(0, 16); ctx.lineTo(-7, 10); ctx.lineTo(-20, 14); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawBossHead(b, label) {
+  ctx.save(); ctx.translate(b.x, b.y);
+  const g = ctx.createRadialGradient(-b.r * 0.3, -b.r * 0.3, 6, 0, 0, b.r);
+  g.addColorStop(0, b.flash > 0 ? '#fff' : '#fed7aa');
+  g.addColorStop(1, b.flash > 0 ? '#ef4444' : '#dc2626');
+  ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-b.r * 0.48, -b.r * 0.2, b.r * 0.38, b.r * 0.2);
+  ctx.fillRect(b.r * 0.1, -b.r * 0.2, b.r * 0.38, b.r * 0.2);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(label, 0, b.r * 0.55);
+  ctx.restore();
+  if (b.line) {
+    ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 7; ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(b.line.x1, b.line.y1); ctx.lineTo(b.line.x2, b.line.y2); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function draw() {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+  // 背景繪製
+  if (stageId === 2) {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3d2015'); g.addColorStop(1, '#1a0c07');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 3;
+    for (let y = 0; y < H; y += 52) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (const sp of splatters) {
+      ctx.save(); ctx.globalAlpha = Math.min(0.65, sp.life * 0.35); ctx.fillStyle = sp.col;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+  } else if (stageId === 5) {
+    ctx.fillStyle = (s5 && s5.time >= 15 && Math.sin(bgTime * 16) > 0) ? '#1f0912' : '#050811';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (s5) {
+      ctx.fillStyle = 'rgba(255,209,102,0.12)'; ctx.font = '900 64px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(s5.time.toFixed(2), W / 2, H * 0.45);
+    }
+  } else {
+    ctx.fillStyle = '#080e1e'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    for (const st of starsBg) {
+      const sy = ((st.y + bgTime * st.v) % 1) * H;
+      ctx.fillRect(st.x * W, sy, st.s, st.s * 2);
+    }
+  }
+
+  // 各關主體繪製
+  if (stageId === 1 && s1) {
+    const fy = H - 46;
+    ctx.fillStyle = '#334155'; ctx.fillRect(0, fy, W, 46); ctx.fillStyle = '#ffd166'; ctx.fillRect(0, fy, W, 3);
+    for (const h of s1.harpoons) {
+      ctx.strokeStyle = h.stick > 0 ? '#ffd166' : '#38bdf8'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x, h.tipY); ctx.stroke();
+    }
+    for (const b of s1.bubbles) {
+      const g = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, 3, b.x, b.y, b.r);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.35, b.col); g.addColorStop(1, 'rgba(15,23,42,0.8)');
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.max(10, b.r * 0.42)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(b.txt, b.x, b.y);
+    }
+    for (const d of s1.drops) {
+      ctx.beginPath(); ctx.arc(d.x, d.y, 15, 0, Math.PI * 2); ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(d.t === 'double' ? '⚓' : d.t === 'sticky' ? '📌' : d.t === 'slow' ? '☕' : d.t === 'heal' ? '❤️' : '🪙', d.x, d.y + 1);
+    }
+    for (const n of s1.notes) {
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(n.x - 14, n.y - 10, 28, 20);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('急', n.x, n.y + 4);
+    }
+    if (s1.boss) drawBossHead(s1.boss, '張總監');
+    // 主角
+    ctx.save(); ctx.translate(s1.x, fy - 18);
+    if (s1.invuln > 0 && Math.floor(bgTime * 16) % 2 === 0) ctx.globalAlpha = 0.4;
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(-13, -4, 26, 22);
+    ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(0, -14, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(-14, -22, 28, 6);
+    ctx.restore();
+  } else if (stageId === 2 && s2) {
+    for (const f of s2.items) {
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+      const r = f.tpl.r;
+      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 4, 0, 0, r);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.4, f.tpl.col); g.addColorStop(1, '#0f172a');
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = f.tpl.bomb ? '#ef4444' : '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(f.tpl.name, 0, 0);
+      ctx.restore();
+    }
+    for (const h of halves) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, h.life * 1.4); ctx.translate(h.x, h.y); ctx.rotate(h.rot);
+      ctx.beginPath(); ctx.arc(0, 0, h.r, h.side < 0 ? Math.PI : 0, h.side < 0 ? Math.PI * 2 : Math.PI); ctx.closePath();
+      ctx.fillStyle = h.inCol; ctx.fill(); ctx.strokeStyle = h.col; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+    }
+    if (s2.boss) drawBossHead(s2.boss, '鍵盤俠皇');
+  } else if (stageId === 3 && s3) {
+    for (const b of s3.bullets) { ctx.fillStyle = b.col; ctx.fillRect(b.x - 3, b.y - 10, 6, 18); }
+    for (const eb of s3.eBullets) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 6, 0, Math.PI * 2); ctx.fill(); }
+    for (const e of s3.enemies) {
+      ctx.save(); ctx.translate(e.x, e.y);
+      ctx.fillStyle = e.col; ctx.beginPath(); ctx.moveTo(0, 16); ctx.lineTo(18, -12); ctx.lineTo(-18, -12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    }
+    for (const d of s3.drops) {
+      ctx.beginPath(); ctx.arc(d.x, d.y, 15, 0, Math.PI * 2); ctx.fillStyle = '#06d6a0'; ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(d.p[0].toUpperCase(), d.x, d.y);
+    }
+    if (s3.boss) drawBossHead(s3.boss, '三寶母艦');
+    if (!(s3.invuln > 0 && Math.floor(bgTime * 16) % 2 === 0)) {
+      drawFighter(s3.x, s3.y, s3.bank);
+      if (s3.wingman > 0) { drawFighter(s3.x - 36, s3.y + 8, 0, '#ffd166'); drawFighter(s3.x + 36, s3.y + 8, 0, '#ffd166'); }
+    }
+  } else if (stageId === 5 && s5) {
+    for (const l of s5.lasers) {
+      ctx.save();
+      if (l.warn > 0) {
+        ctx.strokeStyle = 'rgba(255,77,109,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+        ctx.beginPath(); if (l.horiz) { ctx.moveTo(0, l.pos); ctx.lineTo(W, l.pos); } else { ctx.moveTo(l.pos, 0); ctx.lineTo(l.pos, H); } ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 16;
+        ctx.beginPath(); if (l.horiz) { ctx.moveTo(0, l.pos); ctx.lineTo(W, l.pos); } else { ctx.moveTo(l.pos, 0); ctx.lineTo(l.pos, H); } ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    for (const b of s5.bullets) {
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fillStyle = b.col; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    // 核心閃避機＋清晰發光極小判定點
+    drawFighter(s5.x, s5.y, 0, '#06d6a0');
+    ctx.beginPath(); ctx.arc(s5.x, s5.y, save.wpn === 'focus' ? 4.2 : 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();
+  } else if (stageId === 6 && s6) {
+    drawBossHead(s6.boss, `慣老闆 P${s6.phase}`);
+    for (const h of s6.harpoons) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(h.x, h.tipY); ctx.stroke(); }
+    for (const bb of s6.bubbles) { ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2); ctx.fillStyle = bb.col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+    for (const bl of s6.bullets) { ctx.fillStyle = '#38bdf8'; ctx.fillRect(bl.x - 3, bl.y - 10, 6, 18); }
+    for (const eb of s6.eBullets) { ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(eb.x, eb.y, 6, 0, Math.PI * 2); ctx.fill(); }
+    drawFighter(s6.x, s6.y, 0, s6.phase === 3 ? '#ffd166' : '#38bdf8');
+  }
+
+  // 霓虹刀光、粒子、飄字
+  if (slashTrail.length > 1) {
+    ctx.save();
+    for (let i = 1; i < slashTrail.length; i++) {
+      const a = slashTrail[i - 1], b = slashTrail[i];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = `rgba(6,214,160,${b.life * 6})`; ctx.lineWidth = b.life * 44; ctx.lineCap = 'round'; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const p of particles) { ctx.save(); ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  for (const f of floats) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, f.life * 1.5); ctx.font = `900 ${f.size}px "Microsoft JhengHei",sans-serif`; ctx.textAlign = 'center';
+    ctx.fillStyle = '#000'; ctx.fillText(f.text, f.x + 2, f.y + 2); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); ctx.restore();
+  }
+  if (bulletTime > 0) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, W, H); }
+  if (hurtFlash > 0) { ctx.fillStyle = `rgba(255,77,109,${hurtFlash * 0.45})`; ctx.fillRect(0, 0, W, H); }
+  if (whiteFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${whiteFlash * 0.7})`; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
+
+/* ==================== 全螢幕流暢觸控與鍵盤操控 ==================== */
+function distSeg(px, py, x1, y1, x2, y2) {
+  const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+  if (l2 === 0) return Math.hypot(px - x1, py - y1);
+  let t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+  return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (!running || paused) return;
+  unlockAudio();
+  ptrDown = true;
+  const r = canvas.getBoundingClientRect();
+  const pos = { x: e.clientX - r.left, y: e.clientY - r.top };
+  lastPtr = pos;
+  if (stageId === 1 && s1) s1.targetX = pos.x;
+  if (stageId === 2) slashTrail.push({ x: pos.x, y: pos.y, life: 0.16 });
+  if (stageId === 3 && s3) { s3.x = pos.x; s3.y = Math.max(70, pos.y - (e.pointerType === 'touch' ? 48 : 0)); }
+  if (stageId === 6 && s6) {
+    if (s6.phase === 1) s6.targetX = pos.x;
+    else if (s6.phase === 2) { s6.x = pos.x; s6.y = Math.max(80, pos.y - (e.pointerType === 'touch' ? 48 : 0)); }
+    else slashTrail.push({ x: pos.x, y: pos.y, life: 0.16 });
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!running || paused || !ptrDown || !lastPtr) return;
+  const r = canvas.getBoundingClientRect();
+  const pos = { x: e.clientX - r.left, y: e.clientY - r.top };
+  const dx = pos.x - lastPtr.x, dy = pos.y - lastPtr.y;
+
+  if (stageId === 1 && s1) s1.targetX = pos.x;
+  else if (stageId === 2 && Math.hypot(dx, dy) >= 5) {
+    slashTrail.push({ x: pos.x, y: pos.y, life: 0.16 });
+    sliceStage2(lastPtr.x, lastPtr.y, pos.x, pos.y);
+  } else if (stageId === 3 && s3) {
+    s3.bank = Math.max(-0.4, Math.min(0.4, dx * 0.04));
+    s3.x = Math.max(22, Math.min(W - 22, s3.x + dx));
+    s3.y = Math.max(70, Math.min(H - 32, s3.y + dy));
+  } else if (stageId === 5 && s5) {
+    // 1:1 相對位移拖曳，手指絕不遮擋戰機
+    s5.x = Math.max(14, Math.min(W - 14, s5.x + dx));
+    s5.y = Math.max(58, Math.min(H - 18, s5.y + dy));
+  } else if (stageId === 6 && s6) {
+    if (s6.phase === 1) s6.targetX = pos.x;
+    else {
+      s6.x = Math.max(18, Math.min(W - 18, s6.x + dx));
+      s6.y = Math.max(70, Math.min(H - 24, s6.y + dy));
+      if (s6.phase === 3 && Math.hypot(dx, dy) >= 6) {
+        slashTrail.push({ x: pos.x, y: pos.y, life: 0.16 });
+        if (s6.boss.line && distSeg(s6.boss.x, s6.boss.y, lastPtr.x, lastPtr.y, pos.x, pos.y) < s6.boss.r) {
+          s6.boss.line = null; damageS6Boss(190); sfx('slash');
+        }
+      }
+    }
+  }
+  lastPtr = pos;
+});
+window.addEventListener('pointerup', () => { ptrDown = false; lastPtr = null; });
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = true;
+  if (e.code === 'Space' && running && !paused && ultEnergy >= 100) { e.preventDefault(); triggerUltimate(); }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.shift = false;
+});
+
+/* ==================== 嚴格結算診斷書 ==================== */
+let lastWon = false;
+function finishStage(won) {
+  stopGame();
+  lastWon = won;
+  sfx(won ? 'win' : 'hurt');
+  document.getElementById('endless-banner').classList.add('hidden');
+
+  let stars = 0;
+  if (won) {
+    stars = 1;
+    if (score >= 1200 || (stageId === 5 && s5.time >= s5.goal + 5)) stars = 2;
+    if (!tookDamage || save.diff !== 'normal') stars = 3;
+    if (stars > (save.stars[stageId] || 0)) save.stars[stageId] = stars;
+    unlockAch(`c${stageId}`);
+    if (!tookDamage) unlockAch('no_hit');
+    if (save.diff === 'hard') unlockAch('hard_win');
+    if (save.diff === 'hell') unlockAch('hell_win');
+    if ([1, 2, 3, 4, 5, 6].every(id => (save.stars[id] || 0) >= 1)) unlockAch('all_6');
+  }
+
+  const recordVal = stageId === 5 && s5 ? s5.time : score;
+  if (recordVal > (save.best[stageId] || 0)) save.best[stageId] = recordVal;
+
+  const coinMult = DIFFS[save.diff].coinMult * (1 + (save.up.coin || 0) * 0.25);
+  const earned = Math.round(((won ? 100 : 25) + Math.min(250, score / 10)) * coinMult);
+  save.coins += earned;
+  persist();
+
+  const card = document.getElementById('cert-card');
+  card.classList.toggle('failed', !won);
+  document.getElementById('res-title').textContent = won ? '✅ MISSION CLEAR！' : '❌ MISSION FAILED';
+  document.getElementById('res-status').textContent = won ? `${STAGES[stageId - 1].name} 過關` : '未達過關目標（挑戰失敗）';
+  document.getElementById('res-score').textContent = stageId === 5 && s5 ? `存活 ${s5.time.toFixed(2)} 秒` : `${score} 分`;
+  document.getElementById('res-stars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '☆☆☆';
+  document.getElementById('res-coins').textContent = `+${earned} 🪙`;
+
+  const sp = document.getElementById('res-stamp');
+  sp.textContent = won ? (stars === 3 ? 'S' : stars === 2 ? 'A' : 'B') : 'F';
+  sp.style.animation = 'none'; void sp.offsetWidth;
+  sp.style.animation = 'stampHit 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards';
+
+  document.getElementById('res-diag').textContent = won
+    ? '🎉 硬派過關！你的反應力與抗壓指數已達大師水準，快領取消氣幣繼續挑戰下一關！'
+    : '🔥 挑戰失敗！別灰心，去商店用消氣幣強化武器與裝甲，或調整裝備搭配再戰一次！';
+
+  document.getElementById('btn-retry-next').textContent = (won && stageId < 6) ? `挑戰第 ${stageId + 1} 關 ➡️` : '🔄 重新挑戰本關';
+  document.getElementById('screen-result').classList.remove('hidden');
+}
+
+function retryOrNext() {
+  if (lastWon && stageId < 6) openBrief(stageId + 1);
+  else openBrief(stageId);
+}
+
+window.onload = function () {
+  resizeCanvas();
+  renderLobby();
+};
+</script>
+</body>
+</html>
